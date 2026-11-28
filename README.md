@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## A calmer look (new in 1.14)
+
+A cleaner, calmer look matching Hallow Hub: text tabs across the top (Transfers, Search, RSS, Statistics) instead of the side list, with Radarr / Sonarr, Media server / NAS and Speed & leaks in the **⋯** menu and Settings behind the gear. One accent-coloured button per screen (**Add torrent file**), quiet buttons for the rest - **Pause all / Resume all / Remove all** stay at the top. Torrent rows without lines between them, slim rounded progress bars, panels told apart by colour instead of frames, rounded switches and tick boxes, slim scroll bars - in light and dark. Nothing was removed: every page, setting, shortcut and the web interface work as before.
+
 ## Speed pass (new in 1.13)
 
 Measured on the local benchmark only (loopback swarms on this PC, Hallow's engine bound to the stand-in VPN address - **no internet**):

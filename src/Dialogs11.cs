@@ -1,4 +1,4 @@
-﻿// Hallow Torrents 1.1 - the new small windows: a one-line prompt (rename, edit tracker), rename a folder, the torrent creator and an
+// Hallow Torrents 1.1 - the new small windows: a one-line prompt (rename, edit tracker), rename a folder, the torrent creator and an
 // RSS rule (with a live preview of what it would pick from the feeds' latest items).
 using System;
 using System.Collections.Generic;
@@ -47,7 +47,7 @@ namespace HallowTorrents
             sp.Children.Add(Ui.T(title, 15, true, null, 6)); if (note != null) sp.Children.Add(Ui.Muted(note, 12.5, 10));
             var f = Ui.Field(value ?? ""); sp.Children.Add(f);
             string r = null; var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => w.Close()));
+            row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             var ok = Ui.Btn(okLabel, () => { if (f.Text.Trim().Length == 0) return; r = f.Text.Trim(); w.Close(); }, true); ok.Margin = new Thickness(0); row.Children.Add(ok);
             w.Loaded += (s, e) => { f.Focus(); f.SelectAll(); };
             w.Closed += (s, e) => { if (done != null) done(r); };
@@ -65,7 +65,7 @@ namespace HallowTorrents
             sp.Children.Add(Chips(folders.Select(f => new[] { f, f }).ToArray(), pick, id => { pick = id; name.Text = Path.GetFileName(id); }));
             Cap(sp, "New name", 6); sp.Children.Add(name);
             string a = null, b = null; var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => w.Close()));
+            row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             var ok = Ui.Btn("Rename", () => { if (name.Text.Trim().Length == 0) return; a = pick; b = name.Text.Trim(); w.Close(); }, true); ok.Margin = new Thickness(0); row.Children.Add(ok);
             w.Closed += (s, e) => { if (done != null) done(a, b); };
             return w;
@@ -114,7 +114,7 @@ namespace HallowTorrents
             var bar = new ProgressBar { Height = 6, Minimum = 0, Maximum = 1, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 6, 0, 0) }; sp.Children.Add(bar);
             CancellationTokenSource cts = null; string result = null;
             var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => { if (cts != null) cts.Cancel(); else w.Close(); }));
+            row.Children.Add(Ui.Ghost("Cancel", () => { if (cts != null) cts.Cancel(); else w.Close(); }));
             Button go = null;
             go = Ui.Btn("Create", () =>
             {
@@ -178,7 +178,7 @@ namespace HallowTorrents
             var upRow = Labeled("Replace with a better quality within (hours, 0 = never)", up, 330); sp.Children.Add(upRow);
             var paused = Ui.Switch("Add them paused", r.Paused, null); sp.Children.Add(paused);
             Cap(sp, "From the feeds right now");
-            var preview = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = preview, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 10, 6) });
+            var preview = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = preview, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8) });
             var msg = Ui.Muted("", 12); msg.Foreground = Ui.R("Red"); sp.Children.Add(msg);
             Action read = () => { r.Name = name.Text.Trim().Length == 0 ? "Rule" : name.Text.Trim(); r.MustContain = must.Text.Trim(); r.MustNotContain = mustNot.Text.Trim(); r.Regex = rx.IsChecked == true; r.SaveFolder = folder.Text.Trim().Length == 0 ? null : folder.Text.Trim(); r.Prefer = prefer.Text.Trim(); r.Avoid = avoid.Text.Trim(); r.Episodes = eps.IsChecked == true; r.Paused = paused.IsChecked == true; int h; r.UpgradeHours = int.TryParse(up.Text.Trim(), out h) && h >= 0 ? Math.Min(h, 24 * 30) : 0; };
             Action show = () =>
@@ -200,7 +200,7 @@ namespace HallowTorrents
             rx.Click += (s, e) => show(); eps.Click += (s, e) => show();
             show();
             RssRule result = null; var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => w.Close()));
+            row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             var ok = Ui.Btn("Save", () =>
             {
                 read();

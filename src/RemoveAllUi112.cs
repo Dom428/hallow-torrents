@@ -18,7 +18,7 @@ namespace HallowTorrents
             only.Margin = new Thickness(0, 0, 0, 6); sp.Children.Add(only);
             var del = Ui.Switch("Also move their files to the Recycle Bin", false, null); sp.Children.Add(del);
             bool[] r = null; var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => w.Close()));
+            row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             ok = Ui.Danger("Remove all", () => { r = new[] { only.IsChecked == true, del.IsChecked == true }; w.Close(); }); ok.Margin = new Thickness(0); ok.IsEnabled = all > 0; row.Children.Add(ok);
             w.Loaded += (s, e) => ((Button)row.Children[0]).Focus();
             w.Closed += (s, e) => { if (done != null) done(r); };

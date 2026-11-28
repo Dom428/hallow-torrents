@@ -1,4 +1,4 @@
-﻿// Hallow Torrents - small helpers for building WPF in code (no XAML compiler): theme brushes by key, text, buttons, cards, dark title
+// Hallow Torrents - small helpers for building WPF in code (no XAML compiler): theme brushes by key, text, buttons, cards, dark title
 // bars, program icons. No colour is written here: everything comes from Theme.xaml (so a light mode is one more dictionary).
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,8 @@ namespace HallowTorrents
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
         public static Brush R(string key) { return (Brush)Application.Current.FindResource(key); }
         public static Style S(string key) { return (Style)Application.Current.FindResource(key); }
-        public static FontFamily Mono { get { return (FontFamily)Application.Current.FindResource("MonoFont"); } }
+        // 1.14: numbers use the body font too (Segoe UI's digits are the same width, so columns still line up)
+        public static FontFamily Mono { get { return (FontFamily)Application.Current.FindResource("BodyFont"); } }
         public static FontFamily Head { get { return (FontFamily)Application.Current.FindResource("HeadFont"); } }
 
         public static void Dress(Window w, string title, double width)
@@ -44,11 +45,12 @@ namespace HallowTorrents
             return t;
         }
         public static TextBlock Muted(string text, double size = 12, double bottom = 0) { return T(text, size, false, R("Muted"), bottom); }
-        public static TextBlock Num(string text, double size = 12, Brush fg = null) { var t = new TextBlock { Text = text, FontSize = size, FontFamily = Mono }; if (fg != null) t.Foreground = fg; return t; }
-        // a heading in the console style: spaced capitals in the head font
+        // 1.14: numbers in the body font (Segoe UI's digits line up in columns by themselves)
+        public static TextBlock Num(string text, double size = 12, Brush fg = null) { var t = new TextBlock { Text = text, FontSize = size }; if (fg != null) t.Foreground = fg; return t; }
+        // a section label (1.14, the calm look): small semibold capitals in the muted colour
         public static TextBlock Caps(string text, double size = 11, Brush fg = null)
         {
-            return new TextBlock { Text = Spaced(text.ToUpperInvariant()), FontSize = size, FontFamily = Head, Foreground = fg ?? R("Lilac"), FontWeight = FontWeights.SemiBold };
+            return new TextBlock { Text = text.ToUpperInvariant(), FontSize = Math.Max(size, 11), Foreground = fg ?? R("Muted"), FontWeight = FontWeights.SemiBold };
         }
         public static string Spaced(string s) { var sb = new System.Text.StringBuilder(); foreach (var c in s) { if (sb.Length > 0) sb.Append(' '); sb.Append(c); } return sb.ToString(); }
         public static Button Btn(string label, Action click, bool accent = false, string tip = null)
@@ -59,23 +61,25 @@ namespace HallowTorrents
             return b;
         }
         public static Button Danger(string label, Action click) { var b = Btn(label, click); b.Style = S("Danger"); return b; }
+        // 1.14: a quiet secondary button (no fill or line until the mouse is over it)
+        public static Button Ghost(string label, Action click, string tip = null) { var b = Btn(label, click, false, tip); b.Style = S("Ghost"); return b; }
         public static StackPanel Row(params UIElement[] items) { var p = new StackPanel { Orientation = Orientation.Horizontal }; foreach (var i in items) p.Children.Add(i); return p; }
         public static Border Card(UIElement child, double pad = 16)
         {
-            return new Border { Child = child, Background = R("Panel"), BorderBrush = R("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(pad) };
+            return new Border { Child = child, Background = R("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(pad) };
         }
         // a small coloured label ("Anti-cheat - leave alone", "Game", "Lowered")
         public static Border Pill(string text, string fgKey, string bgKey)
         {
-            return new Border { Background = R(bgKey), BorderBrush = R(fgKey), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(7, 1, 7, 2), VerticalAlignment = VerticalAlignment.Center,
+            return new Border { Background = R(bgKey), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock { Text = text, FontSize = 11, Foreground = R(fgKey), FontWeight = FontWeights.SemiBold } };
         }
         public static FrameworkElement Header(string word, double size = 20)
         {
             var title = new StackPanel { Orientation = Orientation.Horizontal };
             try { title.Children.Add(new Image { Source = AppIcon(), Width = size + 8, Height = size + 8, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = size, FontWeight = FontWeights.Bold, Foreground = R("AccentBrush"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Head });
-            title.Children.Add(new TextBlock { Text = " " + word, FontSize = size, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center, FontFamily = Head });
+            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = size, FontWeight = FontWeights.Bold, Foreground = R("AccentBrush"), VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = " " + word, FontSize = size, FontWeight = FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center });
             return title;
         }
         public static CheckBox Switch(string text, bool on, Action<bool> changed)

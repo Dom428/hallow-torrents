@@ -1,4 +1,4 @@
-﻿// Hallow Torrents 1.3 - the Search page (your Prowlarr / Jackett / Torznab feeds, smart ranking, filters, sorting, per-indexer status,
+// Hallow Torrents 1.3 - the Search page (your Prowlarr / Jackett / Torznab feeds, smart ranking, filters, sorting, per-indexer status,
 // Download through the normal Add window, "Add to RSS rule", check a result's files) and its two small windows: Indexers and Ranking.
 using System;
 using System.Collections.Generic;
@@ -55,7 +55,7 @@ namespace HallowTorrents
             var fl = Ui.Switch("Show flagged", sFlagged, v => { sFlagged = v; ShowResults(); }); fl.Margin = new Thickness(12, 0, 0, 4); fl.VerticalAlignment = VerticalAlignment.Center; filters2.Children.Add(fl);
             DockPanel.SetDock(filters2, Dock.Top); dp.Children.Add(filters2);
             // details of the picked result
-            resultDetails = new Border { Height = 168, Background = Ui.R("Panel"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(14, 10, 14, 10) };
+            resultDetails = new Border { Height = 168, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(16, 12, 16, 12) };
             DockPanel.SetDock(resultDetails, Dock.Bottom); dp.Children.Add(resultDetails);
             countLine = Ui.Muted("", 11.5, 0); countLine.Margin = new Thickness(0, 6, 0, 0); DockPanel.SetDock(countLine, Dock.Bottom); dp.Children.Add(countLine);
             // the list
@@ -68,10 +68,10 @@ namespace HallowTorrents
                 Grid.SetColumn(t, i); head.Children.Add(t);
             }
             var listBox = new DockPanel();
-            var hb = new Border { Child = head, BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(0, 0, 0, 1), Background = Ui.R("Panel") }; DockPanel.SetDock(hb, Dock.Top); listBox.Children.Add(hb);
+            var hb = new Border { Child = head, Padding = new Thickness(4, 4, 4, 0) }; DockPanel.SetDock(hb, Dock.Top); listBox.Children.Add(hb);
             resultsPanel = new StackPanel();
             listBox.Children.Add(new ScrollViewer { Content = resultsPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1) });
+            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(0, 0, 0, 4) });
             searchBox = dp;
             if (c.SnapMode && shown == null) shown = c.SnapSearch;
             RefreshSearchLock(); ShowResults();
@@ -189,7 +189,7 @@ namespace HallowTorrents
             cell(4, r.Peers >= 0 ? Math.Max(0, r.Peers - Math.Max(0, r.Seeders)).ToString("N0") : "?", true, null);
             var ix = cell(5, r.IndexerName ?? "", false, null); ix.FontFamily = new FontFamily("Segoe UI");
             cell(6, Age(r.Published), true, null);
-            var box = new Border { Child = g, BorderBrush = Ui.R("LineDim"), BorderThickness = new Thickness(0, 0, 0, 1), Cursor = Cursors.Hand, Background = r.Token == selTok ? Ui.R("RowSel") : Brushes.Transparent };
+            var box = new Border { Child = g, CornerRadius = new CornerRadius(6), Margin = new Thickness(4, 0, 4, 1), Cursor = Cursors.Hand, Background = r.Token == selTok ? Ui.R("RowSel") : Brushes.Transparent };
             box.MouseLeftButtonUp += (s, e) => { selTok = r.Token; foreach (Border b in resultsPanel.Children.OfType<Border>()) b.Background = b == box ? Ui.R("RowSel") : Brushes.Transparent; BuildResultDetails(); };
             box.MouseEnter += (s, e) => { if (r.Token != selTok) box.Background = Ui.R("RowHover"); };
             box.MouseLeave += (s, e) => { if (r.Token != selTok) box.Background = Brushes.Transparent; };
@@ -260,7 +260,7 @@ namespace HallowTorrents
             var w = Make("Indexers - Hallow Torrents", 720); var sp = Body(w); var se = c.Search;
             sp.Children.Add(Ui.T("Your indexers", 15, true, null, 2));
             sp.Children.Add(Ui.Muted("Search only asks your own Prowlarr or Jackett (usually on this PC or your NAS) or Torznab feeds you add - it never scrapes torrent sites. Every request goes out over the VPN; while it's off nothing is sent. The one exception (1.4): a Prowlarr / Jackett at a private address - this PC, your home network or Tailscale - is reached directly, because that traffic never reaches your ISP. API keys are kept encrypted for your Windows user.", 12, 10));
-            var list = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 10, 6) });
+            var list = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8) });
             var msg = Ui.Muted("", 12, 0); msg.Margin = new Thickness(0, 6, 0, 0);
             Action fill = null;
             fill = () =>
@@ -349,7 +349,7 @@ namespace HallowTorrents
             var to = Ui.Field(p.TimeoutSec.ToString(), 70); sp.Children.Add(Labeled("Timeout per indexer (s)", to, 160));
             var insp = Ui.Switch("Check the file lists of the top results (fetches their .torrent files over the VPN - some indexers count that as a grab)", p.Inspect, v => p.Inspect = v); insp.Margin = new Thickness(0, 6, 0, 0); sp.Children.Add(insp);
             bool ok = false; var row = Buttons(sp);
-            row.Children.Add(Ui.Btn("Cancel", () => w.Close()));
+            row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             var save = Ui.Btn("Save", () =>
             {
                 double d; int n;

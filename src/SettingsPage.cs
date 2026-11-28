@@ -1,4 +1,4 @@
-﻿// Hallow Torrents - Settings: VPN (always required), downloads, categories and the media library, speed schedule, network,
+// Hallow Torrents - Settings: VPN (always required), downloads, categories and the media library, speed schedule, network,
 // games, safety, Hallow.
 using System;
 using System.Collections.Generic;
@@ -14,10 +14,11 @@ namespace HallowTorrents
     {
         StackPanel Section(StackPanel page, string title, string note = null)
         {
+            // 1.14: the section's label sits above its card (small muted capitals); the card has no frame, just the lighter panel
+            var cap = Ui.Caps(title, 11); cap.Margin = new Thickness(4, 4, 0, 8); page.Children.Add(cap);
             var sp = new StackPanel();
-            var cap = Ui.Caps(title, 11); cap.Margin = new Thickness(0, 0, 0, 6); sp.Children.Add(cap);
-            if (note != null) sp.Children.Add(Ui.Muted(note, 12, 8));
-            var card = Ui.Card(sp, 16); card.Margin = new Thickness(0, 0, 0, 12); page.Children.Add(card);
+            if (note != null) sp.Children.Add(Ui.Muted(note, 12, 10));
+            var card = Ui.Card(sp, 20); card.Margin = new Thickness(0, 0, 0, 22); page.Children.Add(card);
             return sp;
         }
         WrapPanel Choice(string[][] options, string current, Action<string> pick)
@@ -51,8 +52,10 @@ namespace HallowTorrents
 
         FrameworkElement SettingsPage()
         {
-            var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+            var page = new StackPanel { Margin = new Thickness(32, 22, 32, 28), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
             var S = c.S;
+            var head = Icons.WithText("gear", "Settings", 16, Ui.R("AccentBrush")); ((TextBlock)((StackPanel)head).Children[1]).FontSize = 20; ((TextBlock)((StackPanel)head).Children[1]).FontWeight = FontWeights.SemiBold;
+            head.Margin = new Thickness(4, 0, 0, 14); page.Children.Add(head);   // 1.14: the page's title (the gear in the top bar opens it)
 
             // ---- VPN
             var v = Section(page, "VPN - always required", "Hallow Torrents never runs without a VPN, and there is no switch to change that. Every connection - peers, trackers, DHT, even the tracker name lookups - is bound to your VPN's address, so nothing can leave through your normal connection. If the VPN drops or changes, torrents stop within a second and start again once it's back.");

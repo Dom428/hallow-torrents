@@ -1,4 +1,4 @@
-﻿// Hallow Torrents - Font Awesome icons (path data in Icons.g.cs). Buttons get their icon from their label,
+// Hallow Torrents - Font Awesome icons (path data in Icons.g.cs). Buttons get their icon from their label,
 // so a label that changes ("Mute" -> "Muted") changes its icon too.
 using System;
 using System.Collections.Generic;
@@ -26,7 +26,8 @@ namespace HallowTorrents
             { "Remove and delete files", "trash-can" }, { "Add and start", "play" }, { "Add paused", "pause" },
             { "Create torrent", "file-circle-plus" }, { "Create", "file-circle-plus" }, { "Add feed", "rss" }, { "Add tracker", "plus" }, { "Move storage...", "truck-moving" }, { "Rename", "pen" },
             { "Rename folder...", "folder-tree" }, { "Edit", "pen" }, { "Folder...", "folder-open" }, { "File...", "file-arrow-down" }, { "Update now", "arrows-rotate" },
-            { "Switch to a P2P server", "arrows-rotate" }, { "Try again now", "arrows-rotate" }, { "Hide tip", "xmark" }   // 1.9
+            { "Switch to a P2P server", "arrows-rotate" }, { "Try again now", "arrows-rotate" }, { "Hide tip", "xmark" },   // 1.9
+            { "More", "ellipsis" }, { "Settings", "gear" }   // 1.14: the top bar's icon buttons
         };
         static readonly string[][] Prefixes = { new[] { "Update to", "download" } };
         public static string ForLabel(string label)

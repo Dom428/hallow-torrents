@@ -28,6 +28,11 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.14 - A CALMER LOOK
+- A cleaner, calmer look matching Hallow Hub: text tabs across the top (Transfers, Search, RSS, Statistics); Radarr / Sonarr,
+  Media server / NAS and Speed & leaks are in the "..." menu, Settings behind the gear. Pause all / Resume all / Remove all stay
+  at the top. Lighter rows and panels, slim progress bars, in light and dark. Nothing was removed.
+
 WHAT'S NEW IN 1.13 - SPEED PASS
 - Downloads count as "finished" sooner: the full recheck starts the moment the last piece is in, uses several threads, and a good result finishes the download at once (2,000 small files: about 13 s instead of 19 s in the local benchmark).
 - More connection attempts at once (Balanced 48, was 16) and more peers per torrent (Balanced 200, was 100): faster past dead peers and with many slow peers (42 MB/s instead of 29 MB/s with 150 peers in the benchmark).

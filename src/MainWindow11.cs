@@ -1,4 +1,4 @@
-﻿// Hallow Torrents 1.1 - the new parts of the main window: RSS (feeds, rules, what was grabbed), Statistics, the Trackers tab, renaming
+// Hallow Torrents 1.1 - the new parts of the main window: RSS (feeds, rules, what was grabbed), Statistics, the Trackers tab, renaming
 // files and folders, move storage and the torrent creator.
 using System;
 using System.Collections.Generic;
@@ -202,13 +202,13 @@ namespace HallowTorrents
         FrameworkElement StatsPage()
         {
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
-            page.Children.Add(Ui.Header("STATISTICS", 16)); ((FrameworkElement)page.Children[0]).Margin = new Thickness(0, 0, 0, 12);
+            page.Children.Add(Ui.T("Statistics", 20, true)); ((FrameworkElement)page.Children[0]).Margin = new Thickness(0, 0, 0, 12);
             statsBox = new WrapPanel(); statTiles.Clear();
             foreach (var t in new[] { new[] { "down", "Downloaded", "arrow-down" }, new[] { "up", "Uploaded", "arrow-up" }, new[] { "ratio", "Ratio", "scale-balanced" }, new[] { "seed", "Time seeding", "clock" }, new[] { "vpn", "Waited for the VPN", "lock" }, new[] { "blocked", "Peers blocked", "ban" } })
             {
                 var sp = new StackPanel();
                 var cap = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-                var ic = Icons.Make(t[2], 13, Ui.R("Lilac")); ic.Margin = new Thickness(0, 0, 8, 0); cap.Children.Add(ic); cap.Children.Add(Ui.Caps(t[1], 10.5));
+                var ic = Icons.Make(t[2], 12, Ui.R("Muted")); ic.Margin = new Thickness(0, 0, 8, 0); cap.Children.Add(ic); cap.Children.Add(Ui.Caps(t[1], 10.5));
                 sp.Children.Add(cap);
                 var big = new TextBlock { FontFamily = Ui.Head, FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Ui.R("Text") };
                 var small = Ui.Muted("", 12); small.Margin = new Thickness(0, 4, 0, 0);

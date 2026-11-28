@@ -1,4 +1,4 @@
-﻿// Hallow Torrents - "HallowTorrents.exe --snap <folder>": every window rendered off-screen to PNGs with MADE-UP torrents (never your
+// Hallow Torrents - "HallowTorrents.exe --snap <folder>": every window rendered off-screen to PNGs with MADE-UP torrents (never your
 // list, settings or files), dark in <folder>, light in <folder>\light. Nothing is started: no engine, no pipe, no tray.
 using System;
 using System.Collections.Generic;
@@ -115,6 +115,7 @@ namespace HallowTorrents
             c.SnapNas.Data.Items.Add(new NasItem { Id = "2", Name = "Night.Sky.S01E02.720p.WEB", Rule = "after", State = "copying", Bytes = 1240000000, Copied = 520000000, Files = new List<NasFile> { new NasFile { Dest = @"Shows\Night Sky\Season 01\Night Sky - S01E02.mkv", Size = 1239000000 }, new NasFile { Dest = @"Shows\Night Sky\Season 01\Night Sky - S01E02.srt", Size = 52000 } } });
             c.SnapNas.Data.Items.Add(new NasItem { Id = "3", Name = "Sintel.2010.4K", Rule = "copy", State = "waiting", Bytes = 4310000000, Error = "The folder isn't reachable (NAS off, the share not mapped yet, or the path is wrong).", NextTry = Family.Time(now.AddMinutes(4)), Files = new List<NasFile> { new NasFile { Dest = @"Movies\Sintel (2010)\Sintel (2010).mkv", Size = 4310000000 } } });
             w.Show("nas"); Snap.Save(w, Path.Combine(dir, "nas.png"), 1260, 1120);
+            Snap.Save(w, Path.Combine(dir, "nas-narrow.png"), 980, 560);   // 1.14: a page from the More menu gets its own tab - at the smallest width
             // v1.7: the same page with Plex picked (made-up libraries; nothing is contacted)
             c.S.MediaServer = "plex"; c.S.PlexUrl = "http://192.168.4.197:32400"; c.S.PlexMovies = "1"; c.S.PlexMoviesName = "Movies"; c.S.PlexShows = "2"; c.S.PlexShowsName = "TV Shows";
             w.Show("nas"); Snap.Save(w, Path.Combine(dir, "nas-plex.png"), 1260, 1500);
@@ -124,6 +125,7 @@ namespace HallowTorrents
             c.SnapLocked = true; w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "watchdog-alert.png"), 1260, 780);
             c.SnapTripped = null; c.SnapLocked = false; c.SnapViews = Made();
             w.SnapDetail("2", "general"); Snap.Save(w, Path.Combine(dir, "transfers-details.png"), 1260, 780);
+            Snap.Save(w, Path.Combine(dir, "transfers-narrow.png"), 980, 640);   // 1.14: the smallest window (MinWidth 980)
             // the VPN is off: everything stopped, the banner with Connect
             c.SnapLocked = true; foreach (var v in c.SnapViews) { v.DownRate = 0; v.UpRate = 0; v.Seeds = 0; v.Leechs = 0; if (!v.Paused) v.State = "Waiting for VPN"; }
             w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "vpn-locked.png"), 1260, 780);
@@ -141,6 +143,7 @@ namespace HallowTorrents
             c.S.VpnAuto = true; c.SnapKillOff = true;   // 1.9: VPN on demand on, and Hallow VPN's kill switch off (the tip)
             w.Show("settings"); Snap.Save(w, Path.Combine(dir, "settings.png"), 1260, 3300);
             Snap.Save(w, Path.Combine(dir, "settings-vpn.png"), 1260, 900);   // 1.9: the VPN section (the top of the page)
+            Snap.Save(w, Path.Combine(dir, "settings-narrow.png"), 980, 700);   // 1.14
             c.SnapKillOff = false;
             // v1.2: the Radarr / Sonarr page (made-up sign-in and addresses; nothing listens)
             c.S.ApiOn = true; c.S.WebUiOn = true; c.S.ApiUser = "radarr"; c.S.ApiPassHash = "made-up"; c.S.ApiAllow = "192.168.1.20";
