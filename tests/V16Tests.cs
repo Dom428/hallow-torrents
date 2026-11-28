@@ -19,7 +19,7 @@ namespace HallowTorrents.Tests
         {
             Func<string, IPAddress[]> res = h => h == "nas" ? new[] { IPAddress.Parse("192.168.4.197") } : h == "mixed" ? new[] { IPAddress.Parse("192.168.1.5"), IPAddress.Parse("8.8.8.8") } : h == "nas.example.com" ? new[] { IPAddress.Parse("203.0.113.7") } : null;
             Ok(NasPath.Check(@"\\192.168.4.197\media", res) == null && NasPath.Check(@"\\192.168.4.197\media\Jellyfin", res) == null, "\\\\192.168.4.197\\media: a private address - allowed");
-            Ok(NasPath.Check(@"\\100.90.88.26\media", res) == null, "a Tailscale address - allowed");
+            Ok(NasPath.Check(@"\\100.64.12.34\media", res) == null, "a Tailscale address - allowed");
             Ok(NasPath.Check(@"\\nas\media", res) == null, "a home-network name that resolves to a private address - allowed");
             var pub = NasPath.Check(@"\\8.8.8.8\media", res);
             Ok(pub != null && pub.Contains("public"), "a public address: refused (" + pub + ")");
