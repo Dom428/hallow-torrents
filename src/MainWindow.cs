@@ -78,7 +78,7 @@ namespace HallowTorrents
             top.Children.Add(tabs);
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 14, 0) }; Grid.SetColumn(right, 2);
             updateBtn = Ui.Btn("Update", () => c.InstallUpdate(), true); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible; updateBtn.Margin = new Thickness(0, 0, 8, 0);
-            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + c.PendingUpdate.Version.ToString(2);
+            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + Updater.Ver(c.PendingUpdate.Version);
             right.Children.Add(updateBtn);
             var more = Ui.Ghost("More", null, "More: Radarr / Sonarr, Media server / NAS, Speed & leaks"); more.Tag = "icon"; more.Padding = new Thickness(10, 9, 10, 9); more.Margin = new Thickness(0, 0, 2, 0);
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };

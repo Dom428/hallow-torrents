@@ -28,6 +28,9 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.14.2
+- Update prompts show the full version number (e.g. v1.4.1).
+
 WHAT'S NEW IN 1.14.1 - CLEANER WORDING
 - Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
 

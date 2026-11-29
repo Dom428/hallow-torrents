@@ -543,15 +543,15 @@ namespace HallowTorrents
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
                     if (r == null) { if (manual) Say("Couldn't reach GitHub - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Say("You have the newest version (v" + Program.Version + ")."); return; }
-                    pending = r; if (main != null) main.ShowUpdate("Update to v" + r.Version.ToString(2));
-                    Say("Hallow Torrents v" + r.Version.ToString(2) + " is out - click Update.");
+                    pending = r; if (main != null) main.ShowUpdate("Update to v" + Updater.Ver(r.Version));
+                    Say("Hallow Torrents v" + Updater.Ver(r.Version) + " is out - click Update.");
                 }));
             }) { IsBackground = true }.Start();
         }
         public void InstallUpdate()
         {
             if (pending == null) return;
-            if (!Dialogs.Confirm(main, "Install Hallow Torrents v" + pending.Version.ToString(2) + "?", "It downloads from GitHub, checks the file and puts the new version in place. Your torrents and settings stay; torrents pick up where they were.", "Update", false)) return;
+            if (!Dialogs.Confirm(main, "Install Hallow Torrents v" + Updater.Ver(pending.Version) + "?", "It downloads from GitHub, checks the file and puts the new version in place. Your torrents and settings stay; torrents pick up where they were.", "Update", false)) return;
             var r = pending; Say("Updating...");
             new Thread(() => { var err = Updater.Install(r); ui.BeginInvoke(new Action(() => Say(err ?? "Installing the update..."))); }) { IsBackground = true }.Start();
         }

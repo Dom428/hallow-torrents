@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Full version numbers (new in 1.14.2)
+
+Update prompts show the full version number (e.g. v1.4.1).
+
 ## Cleaner wording (new in 1.14.1)
 
 Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
