@@ -28,6 +28,10 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.15 - FOR HALLOW FILES
+- Hallow Files 1.8 can show which files came from Hallow Torrents and how far along they are (a read-only
+  "files-status" pipe command, this PC and your Windows user only).
+
 WHAT'S NEW IN 1.14.2
 - Update prompts show the full version number (e.g. v1.4.1).
 

@@ -92,8 +92,36 @@ namespace HallowTorrents
                 case "stats": return "ok " + Family.Json(Stats(core));
                 case "pause": return arg.Length == 0 ? "error pause <hash> (or pause-all)" : PauseResume(core, arg, true);
                 case "resume": return arg.Length == 0 ? "error resume <hash> (or resume-all)" : PauseResume(core, arg, false);
+                case "files-status": return "ok " + Family.Json(FilesStatus(core));   // 1.15: for Hallow Files
             }
             return null;
+        }
+        // 1.15: "files-status" - for Hallow Files' torrent badges: each torrent's top-level file / folder on disk (savePath + name, so Files
+        // can match it in the folder it shows), its state and progress, speeds and eta. Read only. Hallow Files keeps the answer in memory
+        // only (never in its status.json or a log).
+        public static Dictionary<string, object> FilesStatus(Core core)
+        {
+            return FilesStatus(core.Snapshot(false), id => core.RootOf(id), id => { var x = core.Get(id); return x != null && x.UserPaused; });
+        }
+        public static Dictionary<string, object> FilesStatus(List<TorrentView> views, Func<string, string> rootOf, Func<string, bool> userPaused)
+        {
+            var list = new List<object>();
+            foreach (var v in (views ?? new List<TorrentView>()).OrderBy(x => x.Complete ? 1 : 0).ThenBy(x => x.Queue))
+            {
+                string root = null; try { root = rootOf(v.Id); } catch { }
+                if (string.IsNullOrWhiteSpace(root)) continue;
+                root = root.TrimEnd('\\', '/');
+                string folder, name;
+                try { folder = System.IO.Path.GetDirectoryName(root); name = System.IO.Path.GetFileName(root); } catch { continue; }
+                if (string.IsNullOrEmpty(folder) || string.IsNullOrEmpty(name)) continue;
+                bool up = false; try { up = userPaused(v.Id); } catch { }
+                list.Add(new Dictionary<string, object> {
+                    { "hash", v.Id }, { "name", name }, { "savePath", folder }, { "state", v.State }, { "status", Code(v) },
+                    { "progress", v.Complete ? 1.0 : R(Math.Max(0, Math.Min(100, v.Progress)) / 100.0, 4) }, { "downBps", v.DownRate }, { "upBps", v.UpRate },
+                    { "eta", !v.Complete && v.Eta.HasValue && v.Eta.Value.TotalSeconds < 8640000 ? (object)(long)v.Eta.Value.TotalSeconds : null },
+                    { "paused", v.Paused || up }, { "complete", v.Complete } });
+            }
+            return new Dictionary<string, object> { { "count", list.Count }, { "torrents", list } };
         }
         // 1.8: "categories" - your category names only (never their folders or rules), in Settings order, for a phone's add-magnet picker
         public static string Categories(IEnumerable<Category> cats)

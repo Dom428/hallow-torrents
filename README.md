@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## For Hallow Files (new in 1.15)
+
+A new read-only pipe command, **`files-status`**, tells Hallow Files 1.8 where each torrent's top-level file or folder is (its save folder and name), its state and progress, so Files can show a small badge and a "Torrent" column on the files you download. It only answers this Windows user on this PC, changes nothing, and Files keeps the answer in memory only. Details in [REMOTE-CONTRACT.md](REMOTE-CONTRACT.md).
+
 ## Full version numbers (new in 1.14.2)
 
 Update prompts show the full version number (e.g. v1.4.1).

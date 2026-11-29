@@ -198,3 +198,13 @@ Added only - nothing above changes, and none of this relaxes the lock: torrents 
 ```
 
 - `on`: the saved setting. `applies`: it's in force (only with Hallow VPN as the source). `held`: torrents are stopped because Hallow VPN isn't on a P2P server (then `vpnLocked` is `true` as well). `serverP2p`: Hallow VPN's own `p2p` (`null` when unknown / not Hallow VPN). `note`: why it doesn't apply (your own VPN app), else `null`.
+
+## Files status (1.15)
+
+Check `ping`'s `version` >= 1.15 first. For Hallow Files' torrent badges; read only, arguments are ignored.
+
+`files-status` -> `ok {"count":1,"torrents":[{"hash":"0123...","name":"Made.Up.Show.S01","savePath":"D:\Downloads\TV","state":"Downloading","status":"downloading","progress":0.4213,"downBps":524288,"upBps":81920,"eta":2369,"paused":false,"complete":false}]}`
+
+- `savePath` + `name` = the torrent's top-level file (single-file torrents) or folder on disk, after renames and move storage. Torrents without a known place are left out.
+- `state`, `status`, `progress`, `eta`, `paused`, `complete` mean the same as in `list`; sorted the same way.
+- Hallow Files keeps this in memory only - never in its status.json or a log.

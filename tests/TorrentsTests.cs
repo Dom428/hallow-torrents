@@ -78,6 +78,8 @@ namespace HallowTorrents.Tests
                 if (only == null || only == "pause111") PauseDone111().Wait();   // 1.11: pause when finished
                 if (only == null || only == "removeall112") RemoveAll112().Wait();   // 1.12: Remove all
                 if (only == null || only == "speed113") Speed113().Wait();   // 1.13: speed pass (multi-threaded recheck, finished without waiting for a tick)
+                if (only == null || only == "unit" || only == "unit115") V115Unit();   // 1.15: files-status for Hallow Files
+                if (only == null || only == "app115") AppCopy115();
             }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             try { Directory.Delete(Dir, true); } catch { }
