@@ -44,7 +44,7 @@ namespace HallowTorrents
             num("Upload slots per torrent", S.PerfUploadSlots, x => S.PerfUploadSlots = x, 1, 50);
             num("Open files", S.PerfOpenFiles, x => S.PerfOpenFiles = x, 16, 2048);
             p.Children.Add(adv);
-            p.Children.Add(Ui.Muted("uTP (the UDP transport some clients use) isn't in MonoTorrent 3.0.2, so Hallow Torrents uses TCP peers only. Speed test and leak drill: the Speed & leaks page.", 12, 0));
+            p.Children.Add(Ui.Muted("uTP (the UDP transport some clients use) isn't in the download engine, so Hallow Torrents uses TCP peers only. Speed test and leak drill: the Speed & leaks page.", 12, 0));
         }
 
         // ---------------- the Speed & leaks page
@@ -77,7 +77,7 @@ namespace HallowTorrents
                 if (c.SnapMode) return;
                 var why = c.Proof.Drill.Ready(); if (why != null) { Say(why); return; }
                 var hallow = c.S.VpnSource == "hallow";
-                if (!Dialogs.Confirm(this, "Run the leak drill?", hallow ? "Hallow VPN will be disconnected for a few seconds and connected again to the same server. Torrents stop while it's off and carry on afterwards." : "When the page says so, disconnect your VPN app (for example NordVPN) and connect it again a few seconds later. Torrents stop while it's off and carry on afterwards.", "Run it", false)) return;
+                if (!Dialogs.Confirm(this, "Run the leak drill?", hallow ? "Hallow VPN will be disconnected for a few seconds and connected again to the same server. Torrents stop while it's off and carry on afterwards." : "When the page says so, disconnect your VPN app and connect it again a few seconds later. Torrents stop while it's off and carry on afterwards.", "Run it", false)) return;
                 var e = c.Proof.Drill.Start(); Say(e ?? (hallow ? "Leak drill running - Hallow VPN disconnects now..." : "Leak drill running - disconnect your VPN app now.")); proofKey = null;
             }, true);
             run.HorizontalAlignment = HorizontalAlignment.Left; run.Margin = new Thickness(0, 0, 0, 8); d.Children.Add(run);

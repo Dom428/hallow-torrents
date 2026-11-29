@@ -85,7 +85,7 @@ namespace HallowTorrents
                 else if (host.EndsWith(".ipv6-literal.net", StringComparison.OrdinalIgnoreCase)) return "Use the NAS's IPv4 address or its name.";
                 else addrs = resolve(host);
                 if (addrs == null || addrs.Length == 0) return "Couldn't find " + host + " on your network.";
-                if (!PrivateNet.AllPrivate(addrs)) return host + " isn't on your own network (a public address) - Hallow Torrents only sends to a NAS at home or on Tailscale.";
+                if (!PrivateNet.AllPrivate(addrs)) return host + " isn't on your own network (a public address) - Hallow Torrents only sends to a NAS at home or on your private network.";
                 return null;
             }
             if (folder.Length >= 3 && char.IsLetter(folder[0]) && folder[1] == ':' && (folder[2] == '\\' || folder[2] == '/'))
@@ -383,7 +383,7 @@ namespace HallowTorrents
             var c = s.Cat(x.Category); if (c == null || string.IsNullOrEmpty(c.Nas) || c.Nas == "off") return null;
             if (x.Created) return null;
             if (x.Flags != null && x.Flags.Count > 0) return Note(x, "Not sent to the NAS: it has files that look suspicious.");
-            if (x.Scan == "threats") return Note(x, "Not sent to the NAS: Microsoft Defender found something in it.");
+            if (x.Scan == "threats") return Note(x, "Not sent to the NAS: the virus scan found something in it.");
             if (x.Scan == "scanning" || x.Scan == "waiting") return null;   // Finish.Run calls again when the scan is done
             lock (Lock) if (Data.Items.Any(i => i.Id == x.Id && i.State != "failed")) return null;
             var files = x.FileList.Select((f, i) => new { f, i }).Where(q => x.PrioOf(q.i) > 0).Select(q => q.f).ToList();

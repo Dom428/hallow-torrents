@@ -88,6 +88,8 @@ namespace HallowTorrents
     {
         public bool Ok; public IPAddress Ip; public string Adapter, AdapterId, Server, Country, Message; public List<IPAddress> Dns = new List<IPAddress>();
         public bool HallowConnected;   // Hallow VPN says connected (even if its adapter wasn't found)
+        // 1.14.1: the name screens show - "Hallow VPN" rather than its adapter's own name; the adapter you picked otherwise
+        public string Shown { get { return HallowConnected || Server != null ? "Hallow VPN" : Adapter; } }
         public bool NotP2p;            // v1.9: connected, but held by "P2P servers only" (Hallow VPN isn't on a P2P server)
         public string Key { get { return Ok ? "ok|" + Ip + "|" + AdapterId : "off|" + Message; } }
     }

@@ -59,7 +59,7 @@ namespace HallowTorrents
 
             // ---- VPN
             var v = Section(page, "VPN - always required", "Hallow Torrents never runs without a VPN, and there is no switch to change that. Every connection - peers, trackers, DHT, even the tracker name lookups - is bound to your VPN's address, so nothing can leave through your normal connection. If the VPN drops or changes, torrents stop within a second and start again once it's back.");
-            var vs = c.SnapMode ? "Locked to NordLynx (10.5.0.2) - Hallow VPN, Netherlands #123" : c.Vpn.Ok ? "Locked to " + c.Vpn.Adapter + " (" + c.Vpn.Ip + ")" : "Stopped: " + c.Vpn.Message;
+            var vs = c.SnapMode ? "Locked to Hallow VPN (10.5.0.2) - Netherlands #123" : c.Vpn.Ok ? "Locked to " + c.Vpn.Shown + " (" + c.Vpn.Ip + ")" : "Stopped: " + c.Vpn.Message;
             v.Children.Add(Ui.T(vs, 12.5, true, (c.SnapMode || c.Vpn.Ok) ? Ui.R("Green") : Ui.R("Red"), 8));
             // 1.9: the kill switch tip - only when Hallow VPN says its kill switch is off
             var hs = c.HallowStatus; var ks = VpnAuto.Flag(hs, "killSwitch");
@@ -79,7 +79,7 @@ namespace HallowTorrents
                 if (p2pBox != null) { p2pBox.IsEnabled = id == "hallow"; p2pBox.IsChecked = VpnAuto.P2pOnly(S); p2pNote.Visibility = id == "hallow" ? Visibility.Collapsed : Visibility.Visible; }
             }));
             adapterBox.Visibility = S.VpnSource == "adapter" ? Visibility.Visible : Visibility.Collapsed;
-            adapterBox.Children.Add(Ui.Muted("For the NordVPN app pick NordLynx (or its OpenVPN TAP adapter); WireGuard shows as your tunnel's name. Only adapters that are connected right now have an address.", 12, 6));
+            adapterBox.Children.Add(Ui.Muted("Pick your VPN app's adapter - it's usually named after the app or its tunnel. Only adapters that are connected right now have an address.", 12, 6));
             List<AdapterInfo> ads = c.SnapMode ? new List<AdapterInfo> { new AdapterInfo { Id = "a", Name = "NordLynx", Description = "NordLynx Tunnel", Up = true }, new AdapterInfo { Id = "b", Name = "Ethernet", Description = "Realtek PCIe 2.5GbE", Up = true } } : SafeList();
             var adWrap = new WrapPanel();
             foreach (var a in ads.OrderByDescending(x => x.VpnLike).ThenBy(x => x.Name))
@@ -96,12 +96,12 @@ namespace HallowTorrents
             autoSw.Margin = new Thickness(0, 0, 0, 4); v.Children.Add(autoSw);
             var gameSw = Ui.Switch("...also while a game is running", S.VpnAutoInGames, on => { S.VpnAutoInGames = on; Saved(); c.Auto.Reset(); });
             gameSw.Margin = new Thickness(22, 0, 0, 4); v.Children.Add(gameSw);
-            v.Children.Add(Ui.Muted("Only when Hallow VPN can connect without asking Windows (IKEv2). If its next connect is NordLynx, Windows asks for permission - then connect from Hallow VPN yourself. If it doesn't connect it tries again after 30 s, 2 min and 5 min, then waits for you.", 12, 8));
-            p2pBox = Ui.Switch("P2P servers only - torrents run only while Hallow VPN is on one of Nord's P2P servers", VpnAuto.P2pOnly(S), on => { S.P2pOnly = on && S.VpnSource == "hallow"; Saved(); });
+            v.Children.Add(Ui.Muted("Only when Hallow VPN can connect without asking Windows (its compatible tunnel). If its next connect uses the fast tunnel, Windows asks for permission - then connect from Hallow VPN yourself. If it doesn't connect it tries again after 30 s, 2 min and 5 min, then waits for you.", 12, 8));
+            p2pBox = Ui.Switch("P2P servers only - torrents run only while Hallow VPN is on one of its P2P servers", VpnAuto.P2pOnly(S), on => { S.P2pOnly = on && S.VpnSource == "hallow"; Saved(); });
             p2pBox.IsEnabled = S.VpnSource == "hallow"; p2pBox.Margin = new Thickness(0, 0, 0, 4); v.Children.Add(p2pBox);
             p2pNote = Ui.Muted(VpnAuto.P2pAdapterNote, 12, 4); p2pNote.Visibility = S.VpnSource == "hallow" ? Visibility.Collapsed : Visibility.Visible; v.Children.Add(p2pNote);
             v.Children.Add(Ui.Muted("On another server torrents stop as if the VPN had dropped, and the transfers page offers \"Switch to a P2P server\".", 12, 8));
-            v.Children.Add(Ui.Muted("Port forwarding (UPnP / NAT-PMP) is always off: it would open a port on your home router, outside the VPN. NordVPN doesn't offer port forwarding either, so fewer peers can connect to you - downloads still work, that's normal.", 12, 8));
+            v.Children.Add(Ui.Muted("Port forwarding (UPnP / NAT-PMP) is always off: it would open a port on your home router, outside the VPN. Hallow VPN doesn't offer port forwarding either, so fewer peers can connect to you - downloads still work, that's normal.", 12, 8));
             var check = Ui.Btn("Check my torrent IP", () =>
             {
                 if (Dialogs.Confirm(this, "Check your torrent IP?", "This opens ipleak.net's torrent address check in your browser (a third-party site - it sees your browser's address, like any website). Click \"Activate\" there, copy its magnet link and add it here: the address ipleak.net shows for the torrent should be your VPN's, not your home one. Remove the test torrent afterwards.", "Open ipleak.net", false))
@@ -126,7 +126,7 @@ namespace HallowTorrents
             d.Children.Add(Ui.Muted(".torrent files saved in the watch folder are added by themselves (renamed to .added afterwards, never deleted).", 12, 0));
 
             // ---- categories
-            var ct = Section(page, "Categories and the media library", "Each category can have its own folder and ratio goal. When a download finishes it can be copied - or moved, and seeded from there - into your library (a NAS share works, e.g. \\\\NAS\\media\\Movies) with names Jellyfin understands: Movies \"Title (Year)/Title (Year).mkv\", TV \"Show/Season 01/Show - S01E02.mkv\". Flagged downloads and anything Defender doesn't like are never handed off by themselves.");
+            var ct = Section(page, "Categories and the media library", "Each category can have its own folder and ratio goal. When a download finishes it can be copied - or moved, and seeded from there - into your library (a NAS share works, e.g. \\\\NAS\\media\\Movies) with names Jellyfin understands: Movies \"Title (Year)/Title (Year).mkv\", TV \"Show/Season 01/Show - S01E02.mkv\". Flagged downloads and anything the virus scan flags are never handed off by themselves.");
             foreach (var cat in S.Categories)
             {
                 var cc = cat; var box = new StackPanel { Margin = new Thickness(0, 6, 0, 10) };
@@ -214,7 +214,7 @@ namespace HallowTorrents
 
             // ---- safety
             var sf = Section(page, "Safety", "Finished downloads are checked for programs, scripts and shortcuts hiding in video or music downloads, and for disguised names like movie.mp4.exe. Hallow Torrents never opens a download by itself.");
-            sf.Children.Add(Ui.Switch("Scan finished downloads with Microsoft Defender (in the background, at the lowest priority)", S.ScanDone, on => { S.ScanDone = on; Saved(); }));
+            sf.Children.Add(Ui.Switch("Scan finished downloads for viruses with Windows' built-in protection (in the background, at the lowest priority)", S.ScanDone, on => { S.ScanDone = on; Saved(); }));
 
             // ---- Hallow
             var h = Section(page, "Hallow");
@@ -227,10 +227,21 @@ namespace HallowTorrents
             h.Children.Add(Ui.Muted("Now " + (Mode.IsLight ? "light" : "dark") + " - " + Mode.Why(S.Mode, Accent.ReadMode()) + ".", 12, 8));
             var hb = Ui.Row(Ui.Btn("Check for updates", () => c.CheckForUpdate(true)), Ui.Btn("Open data folder", () => c.OpenFolder(TorSettings.Dir))); hb.Margin = new Thickness(0, 4, 0, 8); h.Children.Add(hb);
             h.Children.Add(Ui.Muted(Legal, 12, 4));
-            h.Children.Add(Ui.Muted("Built on MonoTorrent 3.0.2 (MIT). Nothing is sent anywhere except torrent traffic over your VPN and the update check on GitHub.", 12, 0));
+            // ---- About (1.14.1): the one place that names what powers Hallow Torrents - everyday screens use Hallow's own words
+            var ab = Section(page, "About", "Hallow Torrents v" + Program.Version + ". What powers it - nothing is sent anywhere except torrent traffic over your VPN and the update check on GitHub.");
+            foreach (var line in AboutLines) ab.Children.Add(Ui.T("• " + line, 12, false, Ui.R("TextSoft"), 3));
+            ab.Children.Add(Ui.Muted("Licences are in the licenses folder next to the app.", 12, 0));
 
             return new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         }
+        public static readonly string[] AboutLines = {
+            "Download engine: MonoTorrent 3.0.2 with Mono.Nat, ReusableTasks and StandardSocketsHttpHandler (MIT)",
+            "System.Memory, System.Buffers, System.Numerics.Vectors, System.Runtime.CompilerServices.Unsafe (.NET Foundation, MIT)",
+            "Virus scan: Microsoft Defender, built into Windows (MpCmdRun custom scan)",
+            "Hallow VPN: NordVPN servers and your NordVPN account; the fast tunnel is NordLynx (WireGuard), the compatible tunnel IKEv2. Any other VPN works by picking its adapter (WireGuard, OpenVPN...)",
+            "Private network: Tailscale addresses (100.64.0.0/10, .ts.net) count as your own network",
+            "Icons: Font Awesome Free (CC BY 4.0 / SIL OFL 1.1 / MIT)",
+            "Updates: GitHub releases" };
         static FrameworkElement Mid(FrameworkElement f) { f.VerticalAlignment = VerticalAlignment.Center; return f; }
         static FrameworkElement Pad(FrameworkElement f) { f.Margin = new Thickness(6, 0, 10, 0); f.Width = 64; return f; }
         static List<AdapterInfo> SafeList() { try { return TorSettings.Fake ? new FakeNetworks(Path.Combine(TorSettings.Dir, "fake-adapters.txt")).List() : new RealNetworks().List(); } catch { return new List<AdapterInfo>(); } }

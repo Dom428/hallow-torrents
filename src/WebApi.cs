@@ -71,7 +71,7 @@ namespace HallowTorrents
         {
             if (ip == null) return "That isn't an address.";
             if (ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.IPv6Any)) return "Pick one address - it never listens on all of them (0.0.0.0).";
-            if (!IsLocalAddress(ip)) return "Only this PC (127.0.0.1), a home-network or a Tailscale address can be used - never a public one.";
+            if (!IsLocalAddress(ip)) return "Only this PC (127.0.0.1), a home-network or a private-network address can be used - never a public one.";
             if (vpnIp != null && ip.Equals(vpnIp)) return "That's the VPN's address - the Web API is never put on the VPN.";
             return null;
         }

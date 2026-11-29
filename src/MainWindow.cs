@@ -109,7 +109,7 @@ namespace HallowTorrents
             m.Items.Add(new Separator());
             m.Items.Add(mi("Settings", "gear", () => Show("settings")));
             m.Items.Add(new Separator());
-            m.Items.Add(new MenuItem { Header = "Hallow Torrents v" + Program.Version + " · MonoTorrent 3.0.2", IsEnabled = false, Foreground = Ui.R("Muted") });
+            m.Items.Add(new MenuItem { Header = "Hallow Torrents v" + Program.Version, IsEnabled = false, Foreground = Ui.R("Muted") });
             return m;
         }        public void ShowUpdate(string label) { if (updateBtn == null) return; updateBtn.Content = label; updateBtn.Visibility = Visibility.Visible; }
         public void Say(string text)
@@ -225,7 +225,7 @@ namespace HallowTorrents
             }
             else if (wd == null)
             {
-                var v = c.Vpn; var where = c.SnapMode ? "NordLynx (10.5.0.2) · Hallow VPN: Netherlands #123" : v.Adapter + " (" + v.Ip + ")" + (v.Server != null ? " · Hallow VPN: " + (v.Country ?? "") + (v.Server != null ? " " + v.Server : "") : "");
+                var v = c.Vpn; var where = c.SnapMode ? "Hallow VPN (10.5.0.2) · Netherlands #123" : v.Shown + " (" + v.Ip + ")" + (v.Server != null ? " · " + (v.Country ?? "") + " " + v.Server : "");
                 bannerPanel.Children.Add(Dialogs.Banner("lock", "Green", "GreenBg", "Locked to your VPN: " + where + ". Every connection is bound to it; if it drops, torrents stop within a second.", null));
             }
             if (game != null && c.S.GameMode != "off")
@@ -417,8 +417,8 @@ namespace HallowTorrents
                 foreach (var f in v.Flags.Take(8)) { var p = f.Split('|'); sp.Children.Add(Ui.T("• " + p[0] + " - " + (p.Length > 1 ? p[1] : ""), 12, false, Ui.R("Text"))); }
             }
             else sp.Children.Add(Ui.T("No suspicious files (programs, scripts or shortcuts in a video / music download, or disguised names).", 12.5, false, Ui.R("TextSoft"), 4));
-            var scan = string.IsNullOrEmpty(v.Scan) ? (v.Complete ? "Not scanned." : "Scanned by Microsoft Defender when it finishes.") : (v.ScanText ?? "").Replace("Microsoft Defender ", "");
-            var sc = Ui.T("Microsoft Defender: " + scan, 12.5, false, v.Scan == "threats" ? Ui.R("Red") : v.Scan == "clean" ? Ui.R("Green") : Ui.R("TextSoft")); sc.Margin = new Thickness(0, 8, 0, 0); sp.Children.Add(sc);
+            var scan = string.IsNullOrEmpty(v.Scan) ? (v.Complete ? "Not scanned." : "Scanned for viruses when it finishes.") : DefenderScan.Shown(v.ScanText) ?? "";
+            var sc = Ui.T(scan, 12.5, false, v.Scan == "threats" ? Ui.R("Red") : v.Scan == "clean" ? Ui.R("Green") : Ui.R("TextSoft")); sc.Margin = new Thickness(0, 8, 0, 0); sp.Children.Add(sc);
             var cat = c.S.Cat(v.Category);
             var lib = cat != null && cat.Handoff && !string.IsNullOrWhiteSpace(cat.LibraryFolder) ? "Library: " + (v.Handoff ?? (v.Complete ? "not handed off yet." : (cat.Move ? "moved" : "copied") + " to " + cat.LibraryFolder + " when it finishes.")) : "Library: no hand-off for " + (v.Category ?? "this category") + " (set one up in Settings > Categories).";
             sp.Children.Add(Ui.T(lib, 12.5, false, Ui.R("TextSoft"), 6));

@@ -102,7 +102,7 @@ namespace HallowTorrents.Tests
             i = inp(); i.Drill = true; a.Step(t0, i); Ok(asked.Count == 0, "the leak drill is running (it disconnects on purpose): doesn't ask");
             i = inp(); i.HallowRunning = false; a.Step(t0, i); Ok(asked.Count == 0 && a.State == "not-running" && a.Text.Contains("isn't running"), "Hallow VPN not running: says so, doesn't ask");
             i = inp(); i.Hallow = Hv(false, null, true); a.Step(t0, i);
-            Ok(asked.Count == 0 && a.State == "uac" && a.Text == "Connect the VPN from Hallow VPN (it needs Windows' permission for NordLynx).", "needsUac.connect = true (NordLynx next): doesn't ask, says to connect from Hallow VPN: " + a.Text);
+            Ok(asked.Count == 0 && a.State == "uac" && a.Text == "Connect the VPN from Hallow VPN (it needs Windows' permission for the fast tunnel).", "needsUac.connect = true (NordLynx next): doesn't ask, says to connect from Hallow VPN: " + a.Text);
             i = inp(); i.Hallow = Hv(false, null, null); a.Step(t0, i); Ok(asked.Count == 0 && a.State == "uac" && a.Text.Contains("1.2.6"), "no needsUac (Hallow VPN older than 1.2.6): doesn't ask");
             i = inp(); i.Hallow = Hv(false, null, false, null, true); a.Step(t0, i); Ok(asked.Count == 0 && a.State == "connecting", "Hallow VPN is already connecting: doesn't ask again");
             i = inp(); i.Game = "Delta Force"; a.Step(t0, i); Ok(asked.Count == 0 && a.State == "game" && a.Text.StartsWith("Delta Force is running"), "a game is running: doesn't ask (" + a.Text + ")");
@@ -270,7 +270,7 @@ namespace HallowTorrents.Tests
                 WriteVpn19(dir, false, null, true, false); Cmd(exe, dir, "vpn-auto retry"); var n0 = fp.Connects;
                 Ok(Until(() => AutoState(exe, dir) == "uac", 5000) && fp.Connects == n0, "needsUac.connect = true: not asked, state uac");
                 var msg = (string)Sub(J(Cmd(exe, dir, "status")), "vpnAuto")["message"];
-                Ok(msg != null && msg.Contains("Connect the VPN from Hallow VPN") && msg.Contains("NordLynx"), "...the banner line: " + msg);
+                Ok(msg != null && msg.Contains("Connect the VPN from Hallow VPN") && msg.Contains("the fast tunnel"), "...the banner line: " + msg);
 
                 // a game: held unless "also during games"
                 WriteVpn19(dir, false, null, false, false); File.WriteAllText(Path.Combine(dir, "fake-game.txt"), "Delta Force"); Cmd(exe, dir, "test-game");

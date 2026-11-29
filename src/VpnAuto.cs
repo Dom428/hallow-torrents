@@ -22,7 +22,7 @@ namespace HallowTorrents
         public static int MaxTries { get { return Backoff.Length + 1; } }
         public static readonly TimeSpan GiveUpAfter = TimeSpan.FromSeconds(60);   // after the last try: this long to connect, then "stopped"
         public const string Command = "connect p2p --once";
-        public const string UacText = "Connect the VPN from Hallow VPN (it needs Windows' permission for NordLynx).";
+        public const string UacText = "Connect the VPN from Hallow VPN (it needs Windows' permission for the fast tunnel).";
         public const string OldVpnText = "Connect the VPN from Hallow VPN (update Hallow VPN to 1.2.6 or later so Hallow Torrents can ask it to connect).";
 
         public Func<string, string> Ask = line => Family.Send("VPN", line, 5000);   // Hallow VPN's pipe (tests: a .test pipe / a stand-in)

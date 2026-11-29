@@ -37,13 +37,20 @@ namespace HallowTorrents
         public static string[] Verdict(int exit, string output)
         {
             var names = System.Text.RegularExpressions.Regex.Matches(output ?? "", @"Threat\s*:\s*(.+)").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value.Trim()).Distinct().ToList();
-            if (exit == 2 || names.Count > 0) return new[] { "threats", "Microsoft Defender found something: " + (names.Count > 0 ? string.Join(", ", names) : "a threat") + ". Don't open it - deal with it in Windows Security (or Hallow Guard)." };
-            if (exit == 0) return new[] { "clean", "Microsoft Defender found nothing." };
-            return new[] { "error", "Microsoft Defender couldn't scan it (code " + exit + ")." };
+            if (exit == 2 || names.Count > 0) return new[] { "threats", "The virus scan found something: " + (names.Count > 0 ? string.Join(", ", names) : "a threat") + ". Don't open it - deal with it in Windows Security (or Hallow Guard)." };
+            if (exit == 0) return new[] { "clean", "The virus scan found nothing." };
+            return new[] { "error", "The virus scan couldn't check it. Details: Microsoft Defender exit code " + exit + "." };
+        }
+        // 1.14.1: scan texts saved by older versions named the scanner up front; shown in Hallow's own words
+        public static string Shown(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            return text.Replace("Microsoft Defender is scanning it...", "Checking it for viruses...").Replace("Microsoft Defender's scanner wasn't found", "The virus scanner wasn't found")
+                .Replace("Microsoft Defender couldn't scan it", "The virus scan couldn't check it").Replace("Microsoft Defender found", "The virus scan found");
         }
         public static string[] Run(string path)
         {
-            var exe = Find(); if (exe == null) return new[] { "error", "Microsoft Defender's scanner wasn't found on this PC." };
+            var exe = Find(); if (exe == null) return new[] { "error", "The virus scanner wasn't found on this PC. Details: Microsoft Defender's MpCmdRun.exe is missing." };
             try
             {
                 var psi = new ProcessStartInfo(exe, Args(path)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };

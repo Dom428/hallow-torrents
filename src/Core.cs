@@ -881,7 +881,7 @@ namespace HallowTorrents
             foreach (var x in es)
             {
                 var m = M(x.Id);
-                var v = new TorrentView { Id = x.Id, Hash = x.Id, Name = x.Name, Category = x.Category, Scan = x.Scan, ScanText = x.ScanText, Handoff = x.Handoff, SavePath = x.SavePath, Size = x.Size, Up = x.Up, Down = x.Down, Queue = x.Queue + 1,
+                var v = new TorrentView { Id = x.Id, Hash = x.Id, Name = x.Name, Category = x.Category, Scan = x.Scan, ScanText = DefenderScan.Shown(x.ScanText), Handoff = x.Handoff, SavePath = x.SavePath, Size = x.Size, Up = x.Up, Down = x.Down, Queue = x.Queue + 1,
                     Paused = x.UserPaused, Complete = x.CompletedAt != null, Flagged = x.Flags != null && x.Flags.Count > 0, Flags = (x.Flags ?? new List<string>()).ToList(), Sequential = x.Sequential, SuperSeed = x.SuperSeed,
                     DownKBps = x.DownKBps, UpKBps = x.UpKBps, AddedAt = x.AddedAt, CompletedAt = x.CompletedAt, SeedSecs = x.SeedSecs, Ratio = RatioOf(x) };
                 if (m != null)

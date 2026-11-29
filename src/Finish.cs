@@ -16,11 +16,11 @@ namespace HallowTorrents
             x.Flags = Media.Suspicious(x.Name, x.FileList).Select(f => f[0] + "|" + f[1]).ToList();
             if (s.ScanDone)
             {
-                x.Scan = "scanning"; x.ScanText = "Microsoft Defender is scanning it..."; core.Save();
+                x.Scan = "scanning"; x.ScanText = "Checking it for viruses..."; core.Save();
                 var root = core.RootOf(x.Id);
                 var res = await Task.Run(() => DefenderScan.Run(root)).ConfigureAwait(false);
                 x.Scan = res[0]; x.ScanText = res[1]; core.Save();
-                if (res[0] == "threats" && notify != null) notify("Defender found something in a download", x.Name + ": " + res[1]);
+                if (res[0] == "threats" && notify != null) notify("The virus scan found something in a download", x.Name + ": " + res[1]);
             }
             else { x.Scan = "off"; x.ScanText = "Scanning finished downloads is off in Settings."; }
             if (x.Flags.Count > 0 && notify != null) notify("Check this download before opening it", x.Name + ": " + x.Flags[0].Split('|').Last());
@@ -35,7 +35,7 @@ namespace HallowTorrents
             // v1.2: Radarr / Sonarr import it themselves from where it is - moving it away first would break their import
             if (x.Api && c.Move) { x.Handoff = "Left in place: the app that added it (Radarr / Sonarr) imports it from here."; return; }
             if (x.Flags != null && x.Flags.Count > 0) { x.Handoff = "Held: it has files that look suspicious - check it, then use Send to library."; return; }
-            if (x.Scan == "threats") { x.Handoff = "Held: Microsoft Defender found something in it."; return; }
+            if (x.Scan == "threats") { x.Handoff = "Held: the virus scan found something in it."; return; }
             x.Handoff = await Send(core, x, c).ConfigureAwait(false);
         }
         // copies (or moves) the files into the library; returns what it did

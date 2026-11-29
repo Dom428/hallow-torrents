@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Cleaner wording (new in 1.14.1)
+
+Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
+
 ## A calmer look (new in 1.14)
 
 A cleaner, calmer look matching Hallow Hub: text tabs across the top (Transfers, Search, RSS, Statistics) instead of the side list, with Radarr / Sonarr, Media server / NAS and Speed & leaks in the **⋯** menu and Settings behind the gear. One accent-coloured button per screen (**Add torrent file**), quiet buttons for the rest - **Pause all / Resume all / Remove all** stay at the top. Torrent rows without lines between them, slim rounded progress bars, panels told apart by colour instead of frames, rounded switches and tick boxes, slim scroll bars - in light and dark. Nothing was removed: every page, setting, shortcut and the web interface work as before.

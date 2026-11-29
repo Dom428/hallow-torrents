@@ -32,7 +32,7 @@ namespace HallowTorrents
             status = Ui.T("", 12.5, true, null, 4); top.Children.Add(status); showStatus();
 
             // ---- v1.4: the web interface on the same server
-            var wu = Section(page, "Web interface (phone and browser)", "A Hallow Torrents page for your phone or another PC: the list, add a magnet link or a .torrent file, pause / resume, categories, search through your indexers, statistics and the VPN lock with a Connect VPN button. It's served by the Web API above - same address, port, username and password, same lock-out and the same protection against other sites - so it's only there while the Web API is on. Use it from this PC (http://localhost:" + S.ApiPort + "/ui/) or, if you picked a home-network or Tailscale address below, from your phone on that network. Never put it on the internet.");
+            var wu = Section(page, "Web interface (phone and browser)", "A Hallow Torrents page for your phone or another PC: the list, add a magnet link or a .torrent file, pause / resume, categories, search through your indexers, statistics and the VPN lock with a Connect VPN button. It's served by the Web API above - same address, port, username and password, same lock-out and the same protection against other sites - so it's only there while the Web API is on. Use it from this PC (http://localhost:" + S.ApiPort + "/ui/) or, if you picked a home-network or private-network address below, from your phone on that network. Never put it on the internet.");
             wu.Children.Add(Ui.Switch("Serve the web interface at /ui/", S.WebUiOn, on => { S.WebUiOn = on; restart(); Show("apps"); }));
             var host0 = S.ApiBind == "127.0.0.1" ? "localhost" : S.ApiBind;
             wu.Children.Add(Ui.T(S.WebUiOn ? "Open http://" + host0 + ":" + S.ApiPort + "/ui/ and sign in with the username and password below." : "Off.", 12.5, true, S.WebUiOn ? Ui.R("Green") : Ui.R("Muted"), 4));
@@ -40,7 +40,7 @@ namespace HallowTorrents
             openUi.HorizontalAlignment = HorizontalAlignment.Left; wu.Children.Add(openUi);
 
             // ---- where it listens
-            var w = Section(page, "Where it listens", "This PC only is safest. Pick a home-network or Tailscale address only if Radarr runs on another device (your NAS) - and put that device in the allowed addresses. It's never put on your VPN or a public address, never on all addresses at once, and requests from the internet are always refused.");
+            var w = Section(page, "Where it listens", "This PC only is safest. Pick a home-network or private-network address only if Radarr runs on another device (your NAS) - and put that device in the allowed addresses. It's never put on your VPN or a public address, never on all addresses at once, and requests from the internet are always refused.");
             var opts = new List<string[]> { new[] { "127.0.0.1", "This PC only (127.0.0.1)" } };
             foreach (var a in LocalApiAddresses()) opts.Add(new[] { a[1], a[0] + " - " + a[1] });
             if (!opts.Any(o => o[0] == S.ApiBind)) opts.Add(new[] { S.ApiBind, S.ApiBind + " (not on this PC right now)" });
@@ -55,7 +55,7 @@ namespace HallowTorrents
                 S.ApiAllow = t.Length == 0 ? null : string.Join(", ", t.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)); Saved(); Say(list.Count == 0 ? "Any home-network address may connect (with the password)." : "Only " + S.ApiAllow + " may connect.");
             };
             w.Children.Add(Dialogs.Labeled("Allowed addresses", allow));
-            w.Children.Add(Ui.Muted("Optional: addresses or ranges, e.g. 192.168.1.20 (your NAS) or 100.64.0.0/10 (Tailscale). Empty = any home-network address, with the password.", 12, 0));
+            w.Children.Add(Ui.Muted("Optional: addresses or ranges, e.g. 192.168.1.20 (your NAS) or 100.64.0.0/10 (your private network). Empty = any home-network address, with the password.", 12, 0));
 
             // ---- sign-in
             var si = Section(page, "Sign-in", "The apps sign in with this username and password, like qBittorrent's Web UI. The password is kept only as a salted hash. After 5 wrong passwords in 15 minutes that address is locked out for 15 minutes.");
@@ -77,7 +77,7 @@ namespace HallowTorrents
             si.Children.Add(Ui.Muted("A sign-in that isn't used for this long expires; the apps sign in again by themselves.", 12, 0));
 
             // ---- categories
-            var ca = Section(page, "Categories for the apps", "Radarr uses the category radarr and Sonarr tv-sonarr (you pick these in each app). They're added here the first time an app uses them, and you can give each its own folder in Settings > Categories. Finished downloads stay where they are until the app has imported them - never moved into your library first - and only show as finished after Defender's scan; a flagged download shows as an error so it isn't imported. Seeding stops at the ratio or time the app (or the category) asks for.");
+            var ca = Section(page, "Categories for the apps", "Radarr uses the category radarr and Sonarr tv-sonarr (you pick these in each app). They're added here the first time an app uses them, and you can give each its own folder in Settings > Categories. Finished downloads stay where they are until the app has imported them - never moved into your library first - and only show as finished after the virus scan; a flagged download shows as an error so it isn't imported. Seeding stops at the ratio or time the app (or the category) asks for.");
             var names = string.Join("   ", S.Categories.Select(x => x.Name + (string.IsNullOrWhiteSpace(x.SaveFolder) ? "" : " → " + x.SaveFolder)));
             ca.Children.Add(Ui.T(names, 12.5, false, Ui.R("TextSoft"), 8));
             var addCats = Ui.Btn("Add radarr and tv-sonarr", () =>
@@ -95,7 +95,7 @@ namespace HallowTorrents
                 "2.  Host " + host + ", port " + S.ApiPort + ", Use SSL off, and the username and password above.",
                 "3.  Category radarr (Sonarr: tv-sonarr). Click Test, then Save. Prowlarr: Settings > Download Clients > qBittorrent, the same way.",
                 "All on this PC: that's it - no path mapping needed.",
-                "Radarr on your NAS: pick this PC's home-network or Tailscale address above, allow the NAS's address, and point the radarr category's folder at a NAS share (e.g. \\\\NAS\\downloads\\radarr). Then in Radarr add a remote path mapping: Host = this PC's address, Remote path = \\\\NAS\\downloads\\radarr\\, Local path = the same folder as Radarr sees it (e.g. /downloads/radarr/)." })
+                "Radarr on your NAS: pick this PC's home-network or private-network address above, allow the NAS's address, and point the radarr category's folder at a NAS share (e.g. \\\\NAS\\downloads\\radarr). Then in Radarr add a remote path mapping: Host = this PC's address, Remote path = \\\\NAS\\downloads\\radarr\\, Local path = the same folder as Radarr sees it (e.g. /downloads/radarr/)." })
                 how.Children.Add(Ui.T(line, 12.5, false, Ui.R("TextSoft"), 6));
             how.Children.Add(Ui.Muted("Never forward this port on your router - the Web API is for your own devices only.", 12, 0));
 

@@ -259,7 +259,7 @@ namespace HallowTorrents
         {
             var w = Make("Indexers - Hallow Torrents", 720); var sp = Body(w); var se = c.Search;
             sp.Children.Add(Ui.T("Your indexers", 15, true, null, 2));
-            sp.Children.Add(Ui.Muted("Search only asks your own Prowlarr or Jackett (usually on this PC or your NAS) or Torznab feeds you add - it never scrapes torrent sites. Every request goes out over the VPN; while it's off nothing is sent. The one exception (1.4): a Prowlarr / Jackett at a private address - this PC, your home network or Tailscale - is reached directly, because that traffic never reaches your ISP. API keys are kept encrypted for your Windows user.", 12, 10));
+            sp.Children.Add(Ui.Muted("Search only asks your own Prowlarr or Jackett (usually on this PC or your NAS) or Torznab feeds you add - it never scrapes torrent sites. Every request goes out over the VPN; while it's off nothing is sent. The one exception (1.4): a Prowlarr / Jackett at a private address - this PC, your home network or your private network - is reached directly, because that traffic never reaches your ISP. API keys are kept encrypted for your Windows user.", 12, 10));
             var list = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8) });
             var msg = Ui.Muted("", 12, 0); msg.Margin = new Thickness(0, 6, 0, 0);
             Action fill = null;

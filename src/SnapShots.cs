@@ -22,7 +22,7 @@ namespace HallowTorrents
         {
             return new TorrentView { Id = id, Hash = id.PadRight(40, 'a'), Name = name, Size = size, Progress = pct, State = state, DownRate = down, UpRate = up, Seeds = seeds, Leechs = leechs, Ratio = ratio, Category = cat, Queue = q,
                 Complete = pct >= 100, Paused = state == "Paused", SavePath = @"C:\Users\Alex\Downloads\Hallow Torrents", AddedAt = DateTime.Now.AddHours(-q * 3).ToString("s"), Up = (long)(size * ratio), Down = (long)(size * pct / 100),
-                Eta = down > 0 && pct < 100 ? (TimeSpan?)TimeSpan.FromSeconds(size * (1 - pct / 100) / down) : null, Scan = pct >= 100 ? "clean" : "", ScanText = pct >= 100 ? "Microsoft Defender found nothing." : null, CompletedAt = pct >= 100 ? DateTime.Now.AddHours(-1).ToString("s") : null };
+                Eta = down > 0 && pct < 100 ? (TimeSpan?)TimeSpan.FromSeconds(size * (1 - pct / 100) / down) : null, Scan = pct >= 100 ? "clean" : "", ScanText = pct >= 100 ? "The virus scan found nothing." : null, CompletedAt = pct >= 100 ? DateTime.Now.AddHours(-1).ToString("s") : null };
         }
         static List<TorrentView> Made()
         {
@@ -34,7 +34,7 @@ namespace HallowTorrents
                 V("5", "debian-12.5.0-amd64-DVD-1.iso", 3994091520, 8.2, "Queued", 0, 0, 0, 0, 0, "Other", 5),
                 V("6", "Free.Movie.2021.1080p.x264", 1800000, 100, "Seeding", 0, 0, 1, 0, 0.0, "Movies", 6),
                 V("7", "Sintel.2010.4K", 4310000000, 0, "Paused", 0, 0, 0, 0, 0, "Movies", 7) };
-            l[5].Flagged = true; l[5].Flags = new List<string> { "Free.Movie.2021.1080p.x264.mp4.exe|Disguised: it looks like a mp4 file but it's a program (.exe)" }; l[5].Scan = "threats"; l[5].ScanText = "Microsoft Defender found something: Trojan:Win32/Wacatac.B!ml (made-up). Don't open it - deal with it in Windows Security (or Hallow Guard).";
+            l[5].Flagged = true; l[5].Flags = new List<string> { "Free.Movie.2021.1080p.x264.mp4.exe|Disguised: it looks like a mp4 file but it's a program (.exe)" }; l[5].Scan = "threats"; l[5].ScanText = "The virus scan found something: Trojan:Win32/Wacatac.B!ml (made-up). Don't open it - deal with it in Windows Security (or Hallow Guard).";
             l[5].Files = new List<FileView> { new FileView { Index = 0, Path = "Free.Movie.2021.1080p.x264.mp4.exe", Length = 1800000, Progress = 100, Prio = 2 } };
             l[2].Files = new List<FileView> { new FileView { Index = 0, Path = "Night.Sky.S01E02.720p.WEB.mkv", Length = 1239000000, Progress = 31, Prio = 3 }, new FileView { Index = 1, Path = "Night.Sky.S01E02.720p.WEB.srt", Length = 52000, Progress = 100, Prio = 2 }, new FileView { Index = 2, Path = "Sample/sample.mkv", Length = 9800000, Progress = 0, Prio = 0 } };
             l[1].Handoff = "Copied 2 files to \\\\NAS\\media\\Movies."; l[2].Sequential = true;
@@ -144,6 +144,9 @@ namespace HallowTorrents
             w.Show("settings"); Snap.Save(w, Path.Combine(dir, "settings.png"), 1260, 3300);
             Snap.Save(w, Path.Combine(dir, "settings-vpn.png"), 1260, 900);   // 1.9: the VPN section (the top of the page)
             Snap.Save(w, Path.Combine(dir, "settings-narrow.png"), 980, 700);   // 1.14
+            Snap.Save(w, Path.Combine(dir, "settings-full.png"), 1260, 4800);   // 1.14.1: the whole page, down to About
+            w.Show("transfers"); w.SnapDetail("6", "safety"); Snap.Save(w, Path.Combine(dir, "transfers-safety.png"), 1260, 780);   // 1.14.1: the virus scan line
+            w.SnapDetail("2", "safety"); Snap.Save(w, Path.Combine(dir, "transfers-safety-clean.png"), 1260, 780);
             c.SnapKillOff = false;
             // v1.2: the Radarr / Sonarr page (made-up sign-in and addresses; nothing listens)
             c.S.ApiOn = true; c.S.WebUiOn = true; c.S.ApiUser = "radarr"; c.S.ApiPassHash = "made-up"; c.S.ApiAllow = "192.168.1.20";
