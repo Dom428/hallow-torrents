@@ -24,8 +24,8 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Torrents")]
 [assembly: AssemblyProduct("Hallow Torrents")]
 [assembly: AssemblyDescription("A game-aware torrent client that only runs over your VPN")]
-[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0")]
-[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0")]
+[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0.0")]
+[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0.0")]
 
 namespace HallowTorrents
 {
@@ -600,7 +600,6 @@ namespace HallowTorrents
             switch (cmd)
             {
                 case "ping": return "ok " + Family.Json(new Dictionary<string, object> { { "app", "Torrents" }, { "version", Program.Version } });
-                case "details": { var dd = Core.Details(arg.Trim()); return dd == null ? "error usage: details <hash> (from list)" : "ok " + Family.Json(dd); }   // 1.10
                 case "status": { var d = StatusData(true); Family.WriteStatus(Family.Json(d)); return "ok " + Family.Json(d); }
                 case "add": { var direct = RemoteApi.TakeDirect(ref arg); if (arg.Length == 0) return "error add <magnet link or .torrent path> [--category <name>] [--direct]"; var p = SplitAdd(arg); if (arg.TrimEnd().EndsWith("--category", StringComparison.OrdinalIgnoreCase)) return "error --category needs a name"; return OnUi(() => AddFromOutside(p[0], p[1], direct)); }
                 case "pause-all": Core.PauseAll(); WriteStatus(); return "ok";
@@ -615,7 +614,9 @@ namespace HallowTorrents
                 case "quit": new Thread(() => { Thread.Sleep(300); ui.BeginInvoke(new Action(Quit)); }) { IsBackground = true }.Start(); return "ok";
             }
             // v1.4: list, stats, pause <hash>, resume <hash> - what a phone page needs (Hallow Remote; REMOTE-CONTRACT.md)
-            var remote = RemoteApi.Pipe(cmd, arg, Core, Game); if (remote != null) { if (cmd == "pause" || cmd == "resume") WriteStatus(); return remote; }
+            // 1.16: details <hash> (1.10's "details" answers there now, its engine fields kept), remove <hash> [--files], add-file <base64>
+            var remote = RemoteApi.Pipe(cmd, arg, Core, Game, x => ui.BeginInvoke(new Action(() => Notify("Torrent added", x.Name + (Locked ? " - it starts when your VPN is connected." : "")))));
+            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file") WriteStatus(); return remote; }
             // v1.5: speedtest, leak-drill, watchdog
             var proof = Proof == null ? null : Proof.Pipe(cmd, arg, () => ResumeAfterWatchdog()); if (proof != null) { WriteStatus(); return proof; }
             if (cmd == "nas-status") return Nas == null ? "error not ready" : "ok " + Family.Json(Nas.Json());   // v1.6

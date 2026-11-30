@@ -28,6 +28,11 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.16 - TORRENTS ON THE PHONE
+- For Hallow Remote 1.27 and its Android app 1.3: see one torrent's details, remove a torrent (its files
+  go to your PC's Recycle Bin if you choose - never deleted for good) and add a .torrent file from your
+  phone. Like every add, it waits for the VPN.
+
 WHAT'S NEW IN 1.15 - FOR HALLOW FILES
 - Hallow Files 1.8 can show which files came from Hallow Torrents and how far along they are (a read-only
   "files-status" pipe command, this PC and your Windows user only).

@@ -262,7 +262,9 @@ namespace HallowTorrents
                     return "error unknown item";
                 case "quit": new Thread(() => { Thread.Sleep(300); Quit(); }) { IsBackground = true }.Start(); return "ok";
             }
-            var remote = RemoteApi.Pipe(cmd, arg, Core, Game); if (remote != null) { if (cmd == "pause" || cmd == "resume") WriteStatus(); return remote; }
+            // 1.16: + details <hash>, remove <hash> [--files], add-file <base64>
+            var remote = RemoteApi.Pipe(cmd, arg, Core, Game, x => Log("added " + x.Id + (Core.EngineUp ? "" : " (waits for the VPN)")));
+            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file") WriteStatus(); return remote; }
             var proof = Proof == null ? null : Proof.Pipe(cmd, arg, () => { Core.ClearTrip(); var v = Vpn; Task.Run(() => { try { Core.SetVpn(v).Wait(10000); } catch { } WriteStatus(); }); }); if (proof != null) { WriteStatus(); return proof; }
             if (cmd == "nas-status") return Nas == null ? "error not ready" : "ok " + Family.Json(Nas.Json());
             var auto = VpnAuto.Pipe(cmd, arg, S, Change, Auto, SwitchP2p, Vpn, Watch.Hallow); if (auto != null) { WriteStatus(); return auto; }   // v1.9

@@ -80,6 +80,10 @@ namespace HallowTorrents.Tests
                 if (only == null || only == "speed113") Speed113().Wait();   // 1.13: speed pass (multi-threaded recheck, finished without waiting for a tick)
                 if (only == null || only == "unit" || only == "unit115") V115Unit();   // 1.15: files-status for Hallow Files
                 if (only == null || only == "app115") AppCopy115();
+                // 1.16: Torrents on the phone - details, remove, add-file
+                if (only == null || only == "unit" || only == "unit116") V116Unit();
+                if (only == null || only == "core116") Core116().Wait();
+                if (only == null || only == "app116") AppCopy116();
             }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             try { Directory.Delete(Dir, true); } catch { }

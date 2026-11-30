@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Torrents on the phone (new in 1.16)
+
+For Hallow Remote 1.27 and Hallow Remote for Android 1.3: three new pipe commands so your phone can see one torrent's details (size, done, speeds, ratio, peers / seeds, time left, the save folder's name - never its full path - and the files with their progress), remove a torrent (with its files sent to your PC's **Recycle Bin**, never deleted for good, if you choose) and add a **.torrent file** straight from the phone (up to 4 MB, checked that it really is one). Like every add, it waits for the VPN - the lock is never relaxed. Details in [REMOTE-CONTRACT.md](REMOTE-CONTRACT.md).
+
 ## For Hallow Files (new in 1.15)
 
 A new read-only pipe command, **`files-status`**, tells Hallow Files 1.8 where each torrent's top-level file or folder is (its save folder and name), its state and progress, so Files can show a small badge and a "Torrent" column on the files you download. It only answers this Windows user on this PC, changes nothing, and Files keeps the answer in memory only. Details in [REMOTE-CONTRACT.md](REMOTE-CONTRACT.md).

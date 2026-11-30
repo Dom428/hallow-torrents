@@ -36,8 +36,8 @@ namespace HallowTorrents.Tests
                     var add = J(Cmd(exe, dir, "add " + magnet + " --direct")); var id = add.ContainsKey("id") ? (string)add["id"] : null;
                     Ok(id != null, "a magnet with a dead tracker is added: " + Family.Json(add));
                     Ok(Cmd(exe, dir, "details nope").StartsWith("error"), "details: an unknown hash is an error");
-                    Until(() => Cmd(exe, dir, "details " + id).Contains("\"state\":\"Metadata\""), 8000); var d0 = J(Cmd(exe, dir, "details " + id));
-                    Ok(d0.ContainsKey("state") && (string)d0["state"] == "Metadata" && !(bool)d0["hasMetadata"] && (bool)d0["magnet"], "details: getting info, no metadata yet: " + Family.Json(d0));
+                    Until(() => Cmd(exe, dir, "details " + id).Contains("\"engineState\":\"Metadata\""), 8000); var d0 = J(Cmd(exe, dir, "details " + id));
+                    Ok(d0.ContainsKey("engineState") && (string)d0["engineState"] == "Metadata" && (string)d0["state"] == "Getting info" && !(bool)d0["hasMetadata"] && (bool)d0["magnet"], "details: getting info, no metadata yet: " + Family.Json(d0));
                     Ok(d0.ContainsKey("trackers") && ((System.Collections.ArrayList)d0["trackers"]).Count == 1 && (string)d0["dht"] == "off", "details: its one tracker, DHT off (as set)");
                     Thread.Sleep(7000);
                     var d1 = J(Cmd(exe, dir, "details " + id)); var tr = ((System.Collections.ArrayList)d1["trackers"]).Cast<Dictionary<string, object>>().Select(t => (string)t["url"]).ToList();

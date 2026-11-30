@@ -579,6 +579,8 @@ namespace HallowTorrents
             if (deleteFiles) return Recycle(x);
             return null;
         }
+        // 1.16 tests only (with the test folder): what would go to the Recycle Bin is handed here instead, so no test touches your Recycle Bin
+        public static Action<string> RecycleStandIn;
         // "also delete the files": to the Recycle Bin, never a permanent delete
         public static string Recycle(Entry x)
         {
@@ -592,6 +594,7 @@ namespace HallowTorrents
                 foreach (var t in tops)
                 {
                     var root = Path.Combine(x.SavePath, t);
+                    if (RecycleStandIn != null && TorSettings.TestDir != null) { if (Directory.Exists(root) || File.Exists(root)) RecycleStandIn(root); continue; }   // 1.16 tests only
                     if (Directory.Exists(root)) Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(root, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
                     else if (File.Exists(root)) Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(root, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
                 }

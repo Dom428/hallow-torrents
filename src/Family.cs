@@ -56,7 +56,7 @@ namespace HallowTorrents
         {
             try
             {
-                var line = ReadLine(p, 2000); string reply;
+                var line = ReadLine(p, 5000); string reply;
                 if (line == null) reply = "error no command";
                 else { try { reply = handler(line.Trim()) ?? "error unknown command"; } catch (Exception e) { reply = "error " + OneLine(e.Message); } }
                 var b = new UTF8Encoding(false).GetBytes(OneLine(reply) + "\n");
@@ -68,6 +68,7 @@ namespace HallowTorrents
         }
         public static string OneLine(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); }
 
+        const int MaxLine = 8 * 1024 * 1024;
         // reads up to '\n' (or the end) within ms; null on timeout
         static string ReadLine(Stream s, int ms)
         {
@@ -76,9 +77,16 @@ namespace HallowTorrents
             {
                 try
                 {
-                    var buf = new List<byte>(); var one = new byte[1];
-                    while (buf.Count < 4 * 1024 * 1024) { int n = s.Read(one, 0, 1); if (n <= 0 || one[0] == (byte)'\n') break; buf.Add(one[0]); }
-                    result = Encoding.UTF8.GetString(buf.ToArray()).TrimEnd('\r');
+                    // 1.16: read in blocks (an "add-file" line carries a whole .torrent - up to 4 MB, about 5.6 MB as base64); one line per
+                    // connection, so nothing after the '\n' is lost
+                    var buf = new MemoryStream(); var block = new byte[65536];
+                    while (buf.Length < MaxLine)
+                    {
+                        int n = s.Read(block, 0, block.Length); if (n <= 0) break;
+                        int nl = Array.IndexOf(block, (byte)'\n', 0, n);
+                        buf.Write(block, 0, nl < 0 ? n : nl); if (nl >= 0) break;
+                    }
+                    result = Encoding.UTF8.GetString(buf.GetBuffer(), 0, (int)Math.Min(buf.Length, MaxLine)).TrimEnd('\r');
                 }
                 catch { }
             }) { IsBackground = true };

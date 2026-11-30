@@ -208,3 +208,43 @@ Check `ping`'s `version` >= 1.15 first. For Hallow Files' torrent badges; read o
 - `savePath` + `name` = the torrent's top-level file (single-file torrents) or folder on disk, after renames and move storage. Torrents without a known place are left out.
 - `state`, `status`, `progress`, `eta`, `paused`, `complete` mean the same as in `list`; sorted the same way.
 - Hallow Files keeps this in memory only - never in its status.json or a log.
+
+## Torrents on the phone (1.16)
+
+Check `ping`'s `version` >= 1.16 first (Hallow Remote 1.27 says "Update Hallow Torrents to 1.16 or newer for this" otherwise). The app and the headless copy answer the same (RemoteApi.Pipe). `<hash>` follows the same rules as `pause` / `resume` (the full info hash or a unique start of it, 8+ hex characters, any case) with the same errors. `list` already has `eta` (seconds or `null`) - nothing else in `list` changed.
+
+| Command | Answer |
+|---|---|
+| `details <hash>` | `ok {details}` - see below |
+| `remove <hash> [--files]` | `ok {"hash":"<full hash>","removed":true,"files":false}`. With `--files` the downloaded data goes to the **Recycle Bin** (never a permanent delete; files moved into the library are left alone) and `"files":true`. If it left the list but the files couldn't all be moved, the answer adds `"problem":"<message>"`. Errors: the hash errors, `error usage: remove <hash> [--files] (files go to the Recycle Bin)` |
+| `add-file <base64 of the .torrent bytes> [--category <name>]` | the same answer as `add` (`{"id":"<hash>","asking":false,"category":"Movies"}`) plus `"vpnLocked":true` while it waits for the VPN. Always added straight in (no Add window). Up to 4 MB decoded (the line is then about 5.6 MB - send it over the pipe, not `--cmd`). Waits for the VPN like every add - the lock is never relaxed. Errors: `error that isn't a .torrent file` (not base64, not bencoded, no readable info dictionary, cut off), `error that .torrent file is too big (4 MB at most)`, `error no category called X (Movies, TV, ...)`, `error --category needs a name`, `error That torrent is already in the list.` |
+
+### `details`
+
+```json
+{
+  "hash": "0123456789abcdef0123456789abcdef01234567",
+  "name": "Made.Up.Show.S01",
+  "state": "Downloading",
+  "status": "downloading",
+  "progress": 0.4213,
+  "size": 2147483648,
+  "done": 904726528,
+  "down": 524288,
+  "up": 81920,
+  "ratio": 0.09,
+  "eta": 2369,
+  "peers": 3,
+  "seeds": 12,
+  "added": "2026-11-30T09:15:00",
+  "category": "TV",
+  "folder": "TV",
+  "files": [ { "name": "Made.Up.Show.S01E01.mkv", "size": 1073741824, "progress": 0.6 } ],
+  "moreFiles": 3
+}
+```
+
+- `down` / `up` are the speeds (bytes per second; the same numbers as `downBps` / `upBps`, which are there too); `downloaded` / `uploaded` are the totals. `added` (and `completed`, `null` until it's finished) is local time.
+- `folder` is the save folder's **last name only** (a drive root: its letter) - never a full path. `files[].name` is the path inside the torrent (`/` between folders); the first 200 files, and `moreFiles` (only there when there are more) says how many weren't sent. A magnet still getting info has no files yet.
+- `state`, `status`, `progress`, `eta`, `paused`, `complete`, `flagged`, `vpnLocked` mean the same as in `list`.
+- 1.10's `details` (why a magnet is stuck) answers here now: its engine fields stay (`magnet`, `engine`, `hasMetadata`, `peersFound`, `connected`, `trackers`, `dht`...), and MonoTorrent's own state is `engineState` (`state` is Hallow's text, like `list`). Tracker addresses can carry private passkeys - Hallow Remote passes only the fields above to a phone.

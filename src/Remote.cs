@@ -9,6 +9,12 @@ using System.Linq;
 
 namespace HallowTorrents
 {
+    public partial class Core
+    {
+        // 1.16: the settings this list uses (add-file checks the category name against them)
+        public TorSettings Prefs { get { return S; } }
+    }
+
     public static class RemoteApi
     {
         // a short, stable code for a torrent's state (Hallow's own state text stays in "state")
@@ -84,7 +90,8 @@ namespace HallowTorrents
         }
 
         // the pipe commands both the app and the headless host answer the same way (null = not one of these)
-        public static string Pipe(string cmd, string arg, Core core, string game)
+        // added (1.16): told about a torrent "add-file" put in the list (the app's "Torrent added" notice, the headless log)
+        public static string Pipe(string cmd, string arg, Core core, string game, Action<Entry> added = null)
         {
             switch (cmd)
             {
@@ -93,8 +100,98 @@ namespace HallowTorrents
                 case "pause": return arg.Length == 0 ? "error pause <hash> (or pause-all)" : PauseResume(core, arg, true);
                 case "resume": return arg.Length == 0 ? "error resume <hash> (or resume-all)" : PauseResume(core, arg, false);
                 case "files-status": return "ok " + Family.Json(FilesStatus(core));   // 1.15: for Hallow Files
+                case "details": return arg.Length == 0 ? "error usage: details <hash> (from list)" : Details(core, arg);   // 1.16 (1.10's engine fields kept)
+                case "remove": return Remove(core, arg);   // 1.16
+                case "add-file": return AddFile(core, arg, added);   // 1.16
             }
             return null;
+        }
+
+        // ---------------- 1.16: Torrents on the phone (Hallow Remote 1.27) - one torrent's details, remove one, add a .torrent file's bytes
+        static object Eta(TorrentView v) { return !v.Complete && v.Eta.HasValue && v.Eta.Value.TotalSeconds < 8640000 ? (object)(long)v.Eta.Value.TotalSeconds : null; }
+        public const int MaxFiles = 200;
+        // "details <hash>": what a phone's detail page shows. The save folder's last name only - never a full path.
+        public static Dictionary<string, object> DetailsOf(TorrentView v, bool userPaused, bool locked)
+        {
+            string folder = null;
+            try
+            {
+                var sp = (v.SavePath ?? "").TrimEnd('\\', '/');
+                if (sp.Length > 0) { folder = System.IO.Path.GetFileName(sp); if (string.IsNullOrEmpty(folder)) folder = sp.TrimEnd(':'); }   // a drive root: its letter
+            }
+            catch { folder = null; }
+            var files = (v.Files ?? new List<FileView>()).Take(MaxFiles).Select(f => (object)new Dictionary<string, object> {
+                { "name", (f.Path ?? "").Replace('\\', '/') }, { "size", f.Length }, { "progress", v.Complete ? 1.0 : R(Math.Max(0, Math.Min(100, f.Progress)) / 100.0, 4) } }).ToList();
+            var d = new Dictionary<string, object> {
+                { "hash", v.Id }, { "name", v.Name ?? "" }, { "state", v.State }, { "status", Code(v) },
+                { "progress", v.Complete ? 1.0 : R(Math.Max(0, Math.Min(100, v.Progress)) / 100.0, 4) }, { "size", v.Size }, { "done", v.Complete && v.Done == 0 ? v.Size : v.Done },
+                { "down", v.DownRate }, { "up", v.UpRate }, { "downBps", v.DownRate }, { "upBps", v.UpRate }, { "downloaded", v.Down }, { "uploaded", v.Up },
+                { "ratio", R(v.Ratio, 3) }, { "eta", Eta(v) }, { "peers", v.Leechs }, { "seeds", v.Seeds }, { "added", v.AddedAt }, { "completed", v.CompletedAt },
+                { "category", v.Category ?? "" }, { "folder", folder }, { "paused", v.Paused || userPaused }, { "complete", v.Complete },
+                { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !userPaused }, { "files", files } };
+            var n = (v.Files ?? new List<FileView>()).Count; if (n > MaxFiles) d["moreFiles"] = n - MaxFiles;
+            return d;
+        }
+        public static string Details(Core core, string hash)
+        {
+            string err; var x = Find(core, hash, out err); if (x == null) return "error " + err;
+            var v = core.Snapshot(true).FirstOrDefault(q => q.Id == x.Id); if (v == null) return "error no torrent with that hash";
+            var d = DetailsOf(v, x.UserPaused, !core.EngineUp);
+            // 1.10's "details" (why a magnet is stuck): its engine fields stay, without clashing with the ones above
+            // (MonoTorrent's own state is "engineState" now - "state" is Hallow's text, like list)
+            try
+            {
+                var old = core.Details(x.Id);
+                if (old != null) foreach (var kv in old) { var k = kv.Key == "state" ? "engineState" : kv.Key; if (!d.ContainsKey(k)) d[k] = kv.Value; }
+            }
+            catch { }
+            return "ok " + Family.Json(d);
+        }
+        // "remove <hash> [--files]": with --files the downloaded data goes to the Recycle Bin (Core.Recycle - never a permanent delete)
+        public static string Remove(Core core, string arg)
+        {
+            var files = System.Text.RegularExpressions.Regex.IsMatch(" " + arg + " ", @"\s--files\s", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var hash = System.Text.RegularExpressions.Regex.Replace(" " + arg + " ", @"\s--files(?=\s)", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+            if (hash.Length == 0) return "error usage: remove <hash> [--files] (files go to the Recycle Bin)";
+            string err; var x = Find(core, hash, out err); if (x == null) return "error " + err;
+            var problem = core.Remove(x.Id, files).Result;
+            if (core.Get(x.Id) != null) return "error " + (problem ?? "it couldn't be removed");
+            var d = new Dictionary<string, object> { { "hash", x.Id }, { "removed", true }, { "files", files } };
+            if (problem != null) d["problem"] = problem;   // it left the list, but the files couldn't all go to the Recycle Bin
+            return "ok " + Family.Json(d);
+        }
+        public const int MaxTorrentFile = 4 * 1024 * 1024;
+        // is it a .torrent? (bencoded, with an info dictionary MonoTorrent can read) - nothing is written anywhere
+        public static bool IsTorrent(byte[] data)
+        {
+            if (data == null || data.Length < 2 || data.Length > MaxTorrentFile || data[0] != (byte)'d') return false;
+            try { using (var ms = new System.IO.MemoryStream(data, false)) return MonoTorrent.Torrent.Load(ms) != null; } catch { return false; }
+        }
+        // "add-file <base64 of the .torrent bytes> [--category <name>]": straight in (no Add window), the same reply as "add". Like every
+        // add, it waits in the list for the VPN.
+        public static string AddFile(Core core, string arg, Action<Entry> added)
+        {
+            arg = (arg ?? "").Trim();
+            var i = arg.IndexOf(' '); var b64 = i < 0 ? arg : arg.Substring(0, i); var rest = i < 0 ? "" : arg.Substring(i).Trim();
+            if (b64.Length == 0) return "error usage: add-file <base64 of the .torrent file> [--category <name>]";
+            string category = null;
+            if (rest.Length > 0)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(rest, @"^--category(?:\s+(.*))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+                if (!m.Success) return "error usage: add-file <base64 of the .torrent file> [--category <name>]";
+                category = m.Groups[1].Success ? m.Groups[1].Value.Trim().Trim('"') : "";
+                if (category.Length == 0) return "error --category needs a name";
+            }
+            if (b64.Length > (MaxTorrentFile / 3 + 1) * 4) return "error that .torrent file is too big (4 MB at most)";
+            byte[] data; try { data = Convert.FromBase64String(b64); } catch { return "error that isn't a .torrent file"; }
+            if (data.Length > MaxTorrentFile) return "error that .torrent file is too big (4 MB at most)";
+            if (!IsTorrent(data)) return "error that isn't a .torrent file";
+            var s = core.Prefs;
+            if (category != null) { var c = s.Cat(category); if (c == null) return "error no category called " + category + " (" + string.Join(", ", s.Categories.Select(q => q.Name)) + ")"; category = c.Name; }
+            string err; var x = core.AddTorrentBytes(data, null, category, true, out err);
+            if (x == null) return "error " + err;
+            if (added != null) try { added(x); } catch { }
+            return "ok " + Family.Json(new Dictionary<string, object> { { "id", x.Id }, { "asking", false }, { "category", x.Category }, { "vpnLocked", !core.EngineUp } });
         }
         // 1.15: "files-status" - for Hallow Files' torrent badges: each torrent's top-level file / folder on disk (savePath + name, so Files
         // can match it in the folder it shows), its state and progress, speeds and eta. Read only. Hallow Files keeps the answer in memory
