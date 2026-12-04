@@ -24,8 +24,8 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Torrents")]
 [assembly: AssemblyProduct("Hallow Torrents")]
 [assembly: AssemblyDescription("A game-aware torrent client that only runs over your VPN")]
-[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0.0")]
-[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0.0")]
+[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0")]
+[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0")]
 
 namespace HallowTorrents
 {

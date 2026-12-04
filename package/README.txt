@@ -28,6 +28,10 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.16.1 - THE DELETE KEY
+- Select a torrent and press Delete to remove it - it asks first, like the Remove button. Shift+Delete asks
+  with "Also move its files to the Recycle Bin" already ticked. Typing in a box is never affected.
+
 WHAT'S NEW IN 1.16 - TORRENTS ON THE PHONE
 - For Hallow Remote 1.27 and its Android app 1.3: see one torrent's details, remove a torrent (its files
   go to your PC's Recycle Bin if you choose - never deleted for good) and add a .torrent file from your

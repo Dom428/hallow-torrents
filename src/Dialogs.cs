@@ -150,12 +150,12 @@ namespace HallowTorrents
             return w;
         }
 
-        public static Window RemoveWindow(string name, Action<bool?> done)
+        public static Window RemoveWindow(string name, Action<bool?> done, bool files = false)   // 1.16.1: Shift+Delete opens it with the box ticked
         {
             var w = Make("Hallow Torrents", 470); var sp = Body(w);
             sp.Children.Add(Ui.T("Remove " + name + "?", 17, true, null, 8));
             sp.Children.Add(Ui.Muted("It leaves the list. The downloaded files stay where they are unless you tick the box (then they go to the Recycle Bin, so you can still get them back).", 12.5, 10));
-            var del = Ui.Switch("Also move its files to the Recycle Bin", false, null); sp.Children.Add(del);
+            var del = Ui.Switch("Also move its files to the Recycle Bin", files, null); sp.Children.Add(del);
             bool? r = null; var row = Buttons(sp);
             row.Children.Add(Ui.Ghost("Cancel", () => w.Close()));
             var ok = Ui.Danger("Remove", () => { r = del.IsChecked == true; w.Close(); }); ok.Margin = new Thickness(0); row.Children.Add(ok);

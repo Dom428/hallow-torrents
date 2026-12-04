@@ -39,7 +39,7 @@ namespace HallowTorrents.Tests
             if (only == "bench") { var code = Bench.Orchestrate(args); try { Directory.Delete(Dir, true); } catch { } return code; }
             try
             {
-                if (only == null || only == "unit") { Names(); Suspicious(); Categories(); Plans(); VpnDecide(); DnsPackets(); HandlerFake(); Defender(); ModeAndContrast(); V11Unit(); V12Unit(); V13Unit(); }
+                if (only == null || only == "unit") { DeleteKey1161(); Names(); Suspicious(); Categories(); Plans(); VpnDecide(); DnsPackets(); HandlerFake(); Defender(); ModeAndContrast(); V11Unit(); V12Unit(); V13Unit(); }
                 if (only == null || only == "swarm") Swarm().Wait();
                 if (only == null || only == "swarm11") Swarm11().Wait();
                 if (only == null || only == "arr") Arr12().Wait();

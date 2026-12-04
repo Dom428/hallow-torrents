@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## The Delete key (new in 1.16.1)
+
+Select a torrent and press **Delete** to remove it - it asks first, like the Remove button (Cancel has the focus, so a second key press never removes by accident). **Shift+Delete** asks with *Also move its files to the Recycle Bin* already ticked. Typing in a box, other pages and Ctrl/Alt+Delete are left alone.
+
 ## Torrents on the phone (new in 1.16)
 
 For Hallow Remote 1.27 and Hallow Remote for Android 1.3: three new pipe commands so your phone can see one torrent's details (size, done, speeds, ratio, peers / seeds, time left, the save folder's name - never its full path - and the files with their progress), remove a torrent (with its files sent to your PC's **Recycle Bin**, never deleted for good, if you choose) and add a **.torrent file** straight from the phone (up to 4 MB, checked that it really is one). Like every add, it waits for the VPN - the lock is never relaxed. Details in [REMOTE-CONTRACT.md](REMOTE-CONTRACT.md).

@@ -40,6 +40,7 @@ namespace HallowTorrents
             Action ticked = () => Dispatcher.BeginInvoke(new Action(Refresh));
             c.Ticked += ticked;
             Closed += (s, e) => { c.Ticked -= ticked; c.MainClosed(); };
+            PreviewKeyDown += OnDeleteKey;   // 1.16.1: Delete removes the selected torrent (asks first), Shift+Delete ticks "its files too"
             AllowDrop = true;
             Drop += (s, e) =>
             {
@@ -372,7 +373,7 @@ namespace HallowTorrents
             acts.Children.Add(Ui.Ghost("Force recheck", () => { if (c.SnapMode) return; c.Core.Recheck(v.Id).ContinueWith(t => Dispatcher.BeginInvoke(new Action(() => Say(t.Result ?? "Checking its files...")))); }));
             acts.Children.Add(Ui.Ghost("Move storage...", () => AskMoveStorage(v)));
             acts.Children.Add(Ui.Ghost("Open folder", () => c.OpenFolder(c.SnapMode ? null : c.Core.RootOf(v.Id) ?? v.SavePath)));
-            acts.Children.Add(Ui.Danger("Remove", () => { var w = Dialogs.RemoveWindow(v.Name, del => { if (del == null || c.SnapMode) return; c.Core.Remove(v.Id, del.Value).ContinueWith(t => Dispatcher.BeginInvoke(new Action(() => { selected = null; Say(t.Result ?? "Removed " + v.Name + "."); RefreshTransfers(); BuildDetails(); }))); }); Dialogs.Own(w, this); w.ShowDialog(); }));
+            acts.Children.Add(Ui.Danger("Remove", () => AskRemove(v, false)));   // 1.16.1: the same dialog the Delete key opens
             sp.Children.Add(acts);
             return new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         }
