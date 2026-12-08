@@ -236,7 +236,7 @@ namespace HallowTorrents.Tests
             // not a film article (a disambiguation page, or about something else): skipped
             f.Answer = u => u.Contains("/page/summary/") ? Text(u.Contains("2026") ? "{\"type\":\"disambiguation\",\"description\":\"film\",\"thumbnail\":{\"source\":\"https://upload.wikimedia.example/d.jpg\"}}" : "{\"type\":\"standard\",\"description\":\"A town in New Jersey\",\"thumbnail\":{\"source\":\"https://upload.wikimedia.example/t.jpg\"}}") : Bytes("X");
             on.Sent.Clear();
-            Ok(on.Find(wild) == null && on.Sent.Count == 2 && !on.Sent.Any(x => x.Contains("upload.wikimedia")), "1.17 ...a disambiguation page or an article that isn't about a film: no picture");
+            Ok(on.Find(wild) == null && on.Sent.Count == 3 && !on.Sent.Any(x => x.Contains("upload.wikimedia")), "1.17 ...a disambiguation page or an article that isn't about a film: no picture (1.17.1: the bare title is a third try)");
             // a show that premiered years off, or another name: not used
             f.Answer = u => u.Contains("singlesearch") ? Text("{\"id\":1,\"name\":\"The Gilded Age\",\"premiered\":\"1998-01-01\",\"image\":{\"medium\":\"https://static.tvmaze.example/x.jpg\"}}") : Bytes("X");
             var dated = ReleaseName.Of("The.Gilded.Age.2022.S04E03.1080p.WEB.x264");
@@ -390,7 +390,7 @@ namespace HallowTorrents.Tests
             foreach (var exe in new[] { "HallowTorrents.exe", "HallowTorrentsHeadless.exe" })
             {
                 var fv = FileVersionInfo.GetVersionInfo(Path.Combine(bin, exe));
-                Ok(fv.FileVersion == BuildInfo.FileVersion && fv.FileVersion == BuildInfo.Version + ".0.0" && fv.ProductVersion == BuildInfo.FileVersion, "1.17 " + exe + " file version " + fv.FileVersion);
+                Ok(fv.FileVersion == BuildInfo.FileVersion && fv.FileVersion == string.Join(".", (BuildInfo.Version + ".0.0.0").Split('.').Take(4)) && fv.ProductVersion == BuildInfo.FileVersion, "1.17 " + exe + " file version " + fv.FileVersion);
             }
         }
 

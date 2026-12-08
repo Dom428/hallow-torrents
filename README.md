@@ -39,6 +39,14 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Posters that turn up (new in 1.17.1)
+
+- **No more silent initials.** If pictures are on but nothing can find one - no media server address (or key) saved and online look-ups off - a calm strip at the top of the list says **Posters need a source.** with **Look up online** (the one-time note about what's sent comes first), **Connect media server** (opens the Media server page) and **Not now** (remembered). Settings > Pictures says the same reason in plain words.
+- **Looked up again straight away** when a source changes: turning online look-ups on, saving a media server address or key, or the VPN coming back. Pictures that were missing only because nothing could be asked are looked up again at once - the rows on screen first. A title that really wasn't found still waits a day.
+- **More films found online:** Wikipedia is tried as *Title (year film)*, *Title (film)*, then just *Title*, and a page is used only if its description says film / movie or has the film's year. TVMaze for shows as before; the same limits (over your VPN only, https only, one request every 1.5 s, 120 an hour, a plain user agent).
+- **Collections** ("Yogi's First Christmas (1980) · A Scooby-Doo Christmas (2002) · ...") use the first film's picture, and show two titles and "+N more" (all of them in the tooltip).
+- **A nicer tile while there's no picture:** a soft gradient tinted by the title (the same title always gets the same colour), the film / TV mark and the initials - in dark and light, Comfortable and Large.
+
 ## Clean names and posters (new in 1.17)
 
 ![The Transfers list, Large](docs/list-large.png)

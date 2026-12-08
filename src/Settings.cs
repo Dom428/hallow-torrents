@@ -138,6 +138,9 @@ namespace HallowTorrents
         [DataMember] public bool GroupShows = true;          // episodes of one show under one row
         [DataMember] public List<string> UngroupedShows;     // shows you un-grouped (their group keys)
         [DataMember] public List<string> OpenShows;          // show groups you opened
+        // ---- v1.17.1: "Posters need a source." > Not now (the strip above the list stays hidden; Settings > Pictures still says why).
+        // 1.17 settings files don't have it: false, so the strip shows once when nothing can find a poster.
+        [DataMember] public bool PicturesHintDismissed;
 
         [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; Mode = "follow"; MaxActive = 3; RatioLimit = 2.0; AskOnAdd = true; Dht = true; Pex = true; AddPublicTrackers = true; Encryption = "prefer"; VpnSource = "hallow"; GameMode = "pause"; GameKBps = 200; ScanDone = true; BlocklistDays = 7; ApiPort = 8080; ApiBind = "127.0.0.1"; ApiSessionMinutes = 60; Perf = "balanced"; NasMovies = "Movies"; NasShows = "Shows"; MediaServer = "jellyfin"; PicturesOn = true; PicturesServer = true; PicturesLocal = true; ListDensity = "comfortable"; GroupShows = true; }
 

@@ -121,7 +121,7 @@ namespace HallowTorrents
     }
 
     // ---------------------------------------------------------------- 2. TVMaze and Wikipedia (optional, off by default)
-    public class OnlineArt : IArtSource
+    public partial class OnlineArt : IArtSource
     {
         readonly Func<TorSettings> settings; readonly IArtFetch http; readonly Func<bool> vpnUp;
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -181,17 +181,15 @@ namespace HallowTorrents
             }
             return f.Poster != null || f.Wide != null ? f : null;
         }
-        // films: https://en.wikipedia.org/api/rest_v1/page/summary/<Title>_(<year>_film), then <Title>_(film); only an article about a film
+        // films: https://en.wikipedia.org/api/rest_v1/page/summary/<Title>_(<year>_film), then <Title>_(film), then <Title> (1.17.1);
+        // only an article about a film (FilmPages / FilmPageOk are in Pictures1171.cs)
         ArtFound Film(ReleaseInfo r)
         {
-            var pages = new List<string>(); if (r.Year > 0) pages.Add(r.Title + " (" + r.Year + " film)"); pages.Add(r.Title + " (film)");
-            foreach (var page in pages)
+            foreach (var page in FilmPages(r))
             {
                 var a = Ask("https://en.wikipedia.org/api/rest_v1/page/summary/" + Uri.EscapeDataString(page.Replace(' ', '_')), 512 * 1024);
                 if (a == null || a.Status != 200) continue;
-                var j = ArtMatch.Json(a.Text); if (j == null || (ArtMatch.Get(j, "type") as string) != "standard") continue;
-                var desc = ((ArtMatch.Get(j, "description") as string) ?? "") + " " + ((ArtMatch.Get(j, "extract") as string) ?? "");
-                if (desc.IndexOf("film", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                var j = ArtMatch.Json(a.Text); if (!FilmPageOk(j, r.Year)) continue;
                 var url = (ArtMatch.Get(ArtMatch.Get(j, "thumbnail"), "source") as string) ?? (ArtMatch.Get(ArtMatch.Get(j, "originalimage"), "source") as string);
                 if (url == null) continue;
                 var p = Ask(url, 6 * 1024 * 1024);
@@ -235,6 +233,10 @@ namespace HallowTorrents
         [DataMember] public string RetryAt;           // a miss: look again after this (UTC, "s")
         [DataMember] public bool LocalTried;          // a miss: the finished files were looked at too
         [DataMember] public int SmallW, SmallH;
+        // 1.17.1: why a miss is a miss - "notfound" (every source was asked: 24 h), "nosource" (nothing could be asked: no server address,
+        // online off) or "couldnt" (a source couldn't be asked: the VPN was off, an error). When a source changes only "notfound" keeps
+        // its wait; 1.17's misses have no reason (most were made before anything could be asked) and are looked at again too.
+        [DataMember] public string Why;
     }
     [DataContract]
     public class PicIndex { [DataMember] public List<PicEntry> Items = new List<PicEntry>(); }
@@ -298,17 +300,26 @@ namespace HallowTorrents
             }
             Save();
         }
-        public void Miss(string key, DateTime retryAt, bool localTried)
+        public void Miss(string key, DateTime retryAt, bool localTried, string why = null)
         {
             lock (lk)
             {
                 PicEntry e; byKey.TryGetValue(key, out e);
                 if (e != null) { if (e.Manual) return; Delete(e); Drop(e); }
-                Add(new PicEntry { Key = key, Id = IdOf(key), Miss = true, RetryAt = retryAt.ToString("s"), LocalTried = localTried, Used = Now().Ticks });
+                Add(new PicEntry { Key = key, Id = IdOf(key), Miss = true, RetryAt = retryAt.ToString("s"), LocalTried = localTried, Used = Now().Ticks, Why = why });
                 // misses are tiny, but never more than 5,000 of them
                 var misses = data.Items.Where(x => x.Miss).OrderBy(x => x.Used).ToList(); foreach (var m in misses.Take(Math.Max(0, misses.Count - 5000))) Drop(m);
             }
             Save();
+        }
+        // 1.17.1: a source changed (online turned on, a media server saved, the VPN came up): drop the misses that only happened because
+        // nothing could be asked, so they're looked up again now. Real "not found" misses keep their day. Returns the keys dropped.
+        public List<string> ClearWaiting()
+        {
+            List<string> keys;
+            lock (lk) { var drop = data.Items.Where(e => e.Miss && e.Why != PicWhy.NotFound).ToList(); keys = drop.Select(e => e.Key).ToList(); foreach (var e in drop) Drop(e); }
+            if (keys.Count > 0) Save();
+            return keys;
         }
         public void Forget(string key)
         {
@@ -337,7 +348,7 @@ namespace HallowTorrents
     }
 
     // ---------------------------------------------------------------- the service: what the list wants, looked up one at a time
-    public class Pictures : IDisposable
+    public partial class Pictures : IDisposable
     {
         public readonly PosterCache Cache; readonly Func<TorSettings> settings;
         public IArtSource Server, Online;          // the app sets the real ones; tests set fakes
@@ -359,17 +370,45 @@ namespace HallowTorrents
         // finished and its folder hasn't been checked)
         public void Ask(ReleaseInfo r, Func<IEnumerable<string>> folders, bool complete)
         {
-            if (!On || Shrink == null) return;
-            var key = KeyOf(r); if (key == null) return;
+            var w = Due(r, folders, complete); if (w != null) Enqueue(w);
+        }
+        // the Want for a row if its picture should be looked up now (null = it has one, or its miss isn't due yet)
+        Want Due(ReleaseInfo r, Func<IEnumerable<string>> folders, bool complete)
+        {
+            if (!On || Shrink == null) return null;
+            var key = KeyOf(r); if (key == null) return null;
             var e = Cache.Find(key);
-            if (e != null && !e.Miss) return;
+            if (e != null && !e.Miss) return null;
             if (e != null && e.Miss)
             {
                 DateTime at; bool due = !DateTime.TryParse(e.RetryAt, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out at) || Now() >= at;
-                if (!due && !(complete && !e.LocalTried && S.PicturesLocal)) return;
+                if (!due && !(complete && !e.LocalTried && S.PicturesLocal)) return null;
             }
-            Enqueue(new Want { Key = key, R = r, Folders = folders, Complete = complete });
+            return new Want { Key = key, R = r, Folders = folders, Complete = complete };
         }
+        // 1.17.1: a source changed - the misses that came from "nothing could be asked" go, and the rows on screen are looked up first
+        // (in their order, ahead of anything already waiting); the rest follow as they're shown. Returns how many misses were dropped.
+        public int SourceChanged(IEnumerable<Want> visible)
+        {
+            var n = Cache.ClearWaiting().Count;
+            AskFirst(visible);
+            return n;
+        }
+        public void AskFirst(IEnumerable<Want> rows)
+        {
+            var first = new List<Want>();
+            foreach (var x in rows ?? new Want[0]) { if (x == null) continue; var w = Due(x.R, x.Folders, x.Complete); if (w != null && !first.Any(f => f.Key == w.Key)) first.Add(w); }
+            if (first.Count == 0) return;
+            lock (lk)
+            {
+                var keys = new HashSet<string>(first.Select(w => w.Key));
+                var rest = queue.Where(w => !keys.Contains(w.Key)).ToList();
+                queue.Clear(); foreach (var w in first.Concat(rest)) { queue.Enqueue(w); queued.Add(w.Key); }
+            }
+            Start();
+        }
+        public bool NoWorker;   // tests: the queue is only filled, never worked through
+        public List<string> PendingKeys { get { lock (lk) return queue.Select(w => w.Key).ToList(); } }
         public void SearchAgain(ReleaseInfo r, Func<IEnumerable<string>> folders, bool complete)
         {
             var key = KeyOf(r); if (key == null) return;
@@ -379,6 +418,11 @@ namespace HallowTorrents
         void Enqueue(Want w)
         {
             lock (lk) { if (!queued.Add(w.Key)) return; queue.Enqueue(w); }
+            Start();
+        }
+        void Start()
+        {
+            if (NoWorker) return;
             if (worker == null) lock (lk) if (worker == null) { worker = new Thread(Loop) { IsBackground = true, Name = "pictures", Priority = ThreadPriority.BelowNormal }; worker.Start(); }
             wake.Set();
         }
@@ -398,14 +442,15 @@ namespace HallowTorrents
         public string Lookup(Want w)
         {
             var s = S; if (s == null || !s.PicturesOn || Shrink == null || w == null || w.R == null) return null;
-            ArtFound f = null; bool waiting = false;
+            ArtFound f = null; bool waiting = false, asked = false;
+            var info = ArtInfo(w.R);   // 1.17.1: a collection is looked up by its first title
             var srcs = new List<IArtSource>();
             if (s.PicturesServer && Server != null) srcs.Add(Server);
             if (s.PicturesOnline && Online != null) srcs.Add(Online);
             foreach (var src in srcs)
             {
                 if (!src.Ready) { if (src == Online && s.PicturesOnline && s.PicturesOnlineOk) waiting = true; continue; }
-                try { f = src.Find(w.R); } catch (Exception e) { Log("pictures: " + src.Name + " - " + Family.OneLine(e.Message)); waiting = true; }
+                try { f = src.Find(info); asked = true; } catch (Exception e) { Log("pictures: " + src.Name + " - " + Family.OneLine(e.Message)); waiting = true; }
                 if (f != null && (f.Poster != null || f.Wide != null)) break;
                 f = null;
             }
@@ -413,8 +458,10 @@ namespace HallowTorrents
             if (f == null && s.PicturesLocal && w.Complete && w.Folders != null) { localTried = true; f = LocalArt.Find(w.Folders()); }
             if (f == null)
             {
-                // nothing anywhere: not asked again for a day (sooner if a source couldn't be asked, e.g. the VPN was off)
-                Cache.Miss(w.Key, Now().AddHours(waiting ? 1 : MissHours), localTried);
+                // nothing anywhere: not asked again for a day (sooner if a source couldn't be asked, e.g. the VPN was off). 1.17.1: the
+                // reason is kept, so a miss that only happened because nothing could be asked is dropped as soon as a source changes
+                var why = PicWhy.Of(asked, waiting);
+                Cache.Miss(w.Key, Now().AddHours(why == PicWhy.Couldnt ? 1 : MissHours), localTried, why);
                 return null;
             }
             return Store(w.Key, f.Source, f.Poster, f.Wide, false) ? f.Source : null;

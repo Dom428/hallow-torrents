@@ -87,6 +87,8 @@ namespace HallowTorrents.Tests
                 // 1.17: clean names, posters, the new list
                 if (only == null || only == "unit" || only == "unit117") V117Unit();
                 if (only == null || only == "app117") AppCopy117();
+                // 1.17.1: posters need a source - the strip, miss reasons and retries, Wikipedia's third try, the tinted tile
+                if (only == null || only == "unit" || only == "unit1171") V1171Unit();
             }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             try { Directory.Delete(Dir, true); } catch { }

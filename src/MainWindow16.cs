@@ -82,13 +82,13 @@ namespace HallowTorrents
             d.Children.Add(Ui.Muted(NasLoginHelp, 12, 0));
             // ---- the media server (v1.7: Jellyfin / Emby / Plex / none)
             var j = Section(page, "Media server", "Which media server is told about new downloads straight away (instead of at its next scan). Its address must be on your own network. The key / token is kept encrypted for your Windows user (nas.json) and never shown or logged.");
-            j.Children.Add(Choice(new[] { new[] { "jellyfin", "Jellyfin" }, new[] { "emby", "Emby" }, new[] { "plex", "Plex" }, new[] { "none", "None (just copy)" } }, srv, id => { if (id == S.MediaServer) return; S.MediaServer = id; Saved(); Dispatcher.BeginInvoke(new Action(() => Show("nas"))); }));
+            j.Children.Add(Choice(new[] { new[] { "jellyfin", "Jellyfin" }, new[] { "emby", "Emby" }, new[] { "plex", "Plex" }, new[] { "none", "None (just copy)" } }, srv, id => { if (id == S.MediaServer) return; S.MediaServer = id; Saved(); c.PicturesSourceChanged(); Dispatcher.BeginInvoke(new Action(() => Show("nas"))); }));
             if (srv == "none") j.Children.Add(Ui.Muted("Downloads are only copied to the NAS; your media server (if any) finds them at its next library scan.", 12, 4));
             else
             {
                 bool plex = srv == "plex";
                 var url = Ui.Field(Nas.UrlOf(S) ?? "", 360);
-                Action keepUrl = () => { var t = url.Text.Trim(); if (t.Length == 0) t = null; if (srv == "plex") S.PlexUrl = t; else if (srv == "emby") S.EmbyUrl = t; else S.JellyfinUrl = t; Saved(); };
+                Action keepUrl = () => { var t = url.Text.Trim(); if (t.Length == 0) t = null; var was = Nas.UrlOf(S); if (srv == "plex") S.PlexUrl = t; else if (srv == "emby") S.EmbyUrl = t; else S.JellyfinUrl = t; Saved(); if (t != null && t != was) c.PicturesSourceChanged(); };   // 1.17.1: posters look again
                 url.LostFocus += (s, e) => keepUrl();
                 j.Children.Add(Dialogs.Labeled(srvName + " address", url));
                 j.Children.Add(Ui.Muted("For example http://192.168.4.197:" + (plex ? "32400" : "8096") + " (just the address works too - port " + (plex ? "32400" : "8096") + " is assumed).", 12, 4));
@@ -96,7 +96,7 @@ namespace HallowTorrents
                 var key = new PasswordBox { Width = 360, Height = 30, Padding = new Thickness(6, 4, 6, 4), Background = Ui.R("Well"), CaretBrush = Ui.R("Text"), Foreground = Ui.R("Text"), BorderBrush = Ui.R("Line") };
                 var keyRow = new StackPanel { Orientation = Orientation.Horizontal }; keyRow.Children.Add(key);
                 var keyNote = Ui.Muted(nas.HasKeyFor(srv) ? (plex ? "A token is saved." : "A key is saved.") : (plex ? "No token saved." : "No key saved."), 12, 0); keyNote.VerticalAlignment = VerticalAlignment.Center; keyNote.Margin = new Thickness(10, 0, 0, 0);
-                var save = Ui.Btn(plex ? "Save token" : "Save key", () => { if (c.SnapMode) return; if (key.Password.Trim().Length == 0) { Say("Paste the " + keyWord + " first."); return; } nas.SetKeyFor(srv, key.Password); key.Password = ""; keyNote.Text = plex ? "A token is saved." : "A key is saved."; Say(srvName + " " + keyWord + " saved (encrypted)."); });
+                var save = Ui.Btn(plex ? "Save token" : "Save key", () => { if (c.SnapMode) return; if (key.Password.Trim().Length == 0) { Say("Paste the " + keyWord + " first."); return; } nas.SetKeyFor(srv, key.Password); key.Password = ""; keyNote.Text = plex ? "A token is saved." : "A key is saved."; c.PicturesSourceChanged(); Say(srvName + " " + keyWord + " saved (encrypted)."); });
                 save.Margin = new Thickness(8, 0, 0, 0); keyRow.Children.Add(save);
                 var clear = Ui.Btn(plex ? "Remove token" : "Remove key", () => { if (c.SnapMode) return; nas.SetKeyFor(srv, null); keyNote.Text = plex ? "No token saved." : "No key saved."; Say("Removed."); }); clear.Margin = new Thickness(8, 0, 0, 0); keyRow.Children.Add(clear); keyRow.Children.Add(keyNote);
                 j.Children.Add(Dialogs.Labeled(keyWord, keyRow));

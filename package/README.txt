@@ -28,6 +28,16 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.17.1 - POSTERS THAT TURN UP
+- If pictures are on but nothing can find one (no media server address saved, online look-ups off), the
+  list says "Posters need a source." with Look up online, Connect media server and Not now. Settings >
+  Pictures shows the reason too.
+- Turning online look-ups on, saving a media server or the VPN coming back looks the missing pictures up
+  again straight away (the rows on screen first). Titles that really weren't found still wait a day.
+- Wikipedia finds more films ("Title (year film)", "Title (film)", then "Title" - only pages about a film).
+- Collections use the first film's picture and show two titles + "+N more" (all in the tooltip).
+- While there's no picture: a soft tinted tile with the film / TV mark and the initials.
+
 WHAT'S NEW IN 1.17 - CLEAN NAMES AND POSTERS
 - Clean titles: "The.Gilded.Age.S04E03.Aint.That.Good.News.1080p..." shows as "The Gilded Age - S4 E3 -
   Aint That Good News", with Movie / Show / Pack / Collection and quality chips (1080p, x265, 5.1). The raw

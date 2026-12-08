@@ -206,6 +206,7 @@ namespace HallowTorrents
                 if (was.Ok && !n.Ok && n.NotP2p && Core.Entries.Any(x => !x.UserPaused)) Notify("Torrents paused: not a P2P server", "Hallow VPN moved to a server that isn't for P2P. Torrents wait for a P2P server (\"P2P servers only\" is on).");
                 else if (was.Ok && !n.Ok && Core.Entries.Any(x => !x.UserPaused)) Notify("Torrents stopped: the VPN dropped", "Everything is stopped until your VPN is back. Nothing went out over your normal connection.");
                 if (n.Ok && Core.EngineUp) { KickRss(); CheckBlocklist(); }
+                if (n.Ok && !was.Ok && Core.EngineUp && PicSources.OnlineUsable(S)) PicturesSourceChanged();   // 1.17.1: posters online again
                 WriteStatus(); var h = Ticked; if (h != null) h();
             }));
         }

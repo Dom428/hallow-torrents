@@ -68,6 +68,7 @@ namespace HallowTorrents
         {
             bannerKey = null; items.Clear(); itemById.Clear(); RowHost.Owner = this;
             if (!picsHooked) { picsHooked = true; c.PictureChanged += key => { foreach (var it in items) if (it.R != null && Pictures.KeyOf(it.R) == key) it.Touch(); }; }
+            HookRetry();   // 1.17.1: a picture source changed - look again (List1171.cs)
             var dp = new DockPanel { Margin = new Thickness(24, 16, 24, 14) };
             // 1.14: one main action (Add torrent file, in the accent), the rest quiet; Pause / Resume / Remove all on the right
             var top = new DockPanel();
@@ -87,6 +88,7 @@ namespace HallowTorrents
             var names = ColNamesFor(dens); int rightFrom = dens == "compact" ? 5 : 5;
             for (int i = 0; i < names.Length; i++) { var t = new TextBlock { Text = names[i].ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.R("Muted"), Margin = new Thickness(8, 4, 8, 4), HorizontalAlignment = i >= rightFrom ? HorizontalAlignment.Right : HorizontalAlignment.Left }; Grid.SetColumn(t, i); head.Children.Add(t); }
             var listBox = new DockPanel();
+            var strip = PicStripMake(); DockPanel.SetDock(strip, Dock.Top); listBox.Children.Add(strip);   // 1.17.1: "Posters need a source."
             DockPanel.SetDock(head, Dock.Top); listBox.Children.Add(head);
             listPanel = new ListBox { ItemsSource = items, Background = Brushes.Transparent, Foreground = Ui.R("Text"), BorderThickness = new Thickness(0), Padding = new Thickness(0, 0, 0, 4), Focusable = false };
             ScrollViewer.SetHorizontalScrollBarVisibility(listPanel, ScrollBarVisibility.Disabled);
@@ -163,7 +165,7 @@ namespace HallowTorrents
 
         void RefreshTransfers()
         {
-            Banners();
+            Banners(); PicStripUpdate();
             var everything = c.Views(false);
             var want = ListModel.Arrange(everything, null, kindFilter, filter, search, c.S.GroupShows, c.S.UngroupedShows, c.S.OpenShows);
             Sync(want);
@@ -220,7 +222,7 @@ namespace HallowTorrents
         {
             var r = ReleaseName.Of(v.Name ?? "");
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
-            var title = Ui.T(r.Kind == "other" ? v.Name : r.Line, 15, true); title.TextWrapping = TextWrapping.NoWrap; title.TextTrimming = TextTrimming.CharacterEllipsis; title.ToolTip = v.Name; sp.Children.Add(title);
+            var title = Ui.T(r.Kind == "other" ? v.Name : ListText.Line(r), 15, true); title.TextWrapping = TextWrapping.NoWrap; title.TextTrimming = TextTrimming.CharacterEllipsis; title.ToolTip = ListText.Tip(r, v.Name); sp.Children.Add(title);
             if (r.Kind != "other")
             {
                 var line = new DockPanel { Margin = new Thickness(0, 2, 0, 0) };
@@ -379,11 +381,11 @@ namespace HallowTorrents
                 var r = it.R ?? ReleaseName.Of(it.V != null ? it.V.Name : "");
                 bool compact = dens == "compact", g0 = it.IsGroup;
                 // the name
-                var label = g0 ? r.Title : r.Kind == "other" ? r.Raw : r.Line;
+                var label = g0 ? r.Title : ListText.Line(r);   // 1.17.1: a collection shows two titles, then "+N more"
                 if (it.Child && r.IsShow) label = ChildLine(r);
                 title.Text = label;
                 var rawName = g0 ? string.Join("\n", it.Members.Take(12).Select(m => m.Name)) + (it.Count > 12 ? "\n..." : "") : it.V.Name;
-                ToolTip = rawName;
+                ToolTip = g0 ? rawName : ListText.Tip(r, rawName);
                 raw.Text = g0 ? "" : it.V.Name; raw.Visibility = g0 ? Visibility.Collapsed : Visibility.Visible;
                 Height = it.Child ? ChildHeight(dens) : RowHeight(dens);
                 chev.Visibility = g0 || it.Child ? Visibility.Visible : Visibility.Collapsed;
@@ -451,14 +453,9 @@ namespace HallowTorrents
                     pic.Child = new Image { Source = img, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                     return;
                 }
-                // no picture (yet): a tile with a film / tv mark and the initials
-                pic.Width = large ? 160 : pw; pic.Height = ph; pic.Background = Ui.R("TileBg");
-                var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                var icon = r.IsShow ? "tv" : "film";
-                var ic = Icons.Make(icon, large ? 22 : 14, Ui.R("TileText")); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.Opacity = 0.8; sp.Children.Add(ic);
-                var ini = r.Kind == "other" ? "" : r.Initials;
-                if (!string.IsNullOrEmpty(ini)) sp.Children.Add(new TextBlock { Text = ini, FontSize = large ? 15 : 10.5, FontWeight = FontWeights.Bold, Foreground = Ui.R("TileText"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, large ? 4 : 2, 0, 0) });
-                pic.Child = sp;
+                // no picture (yet): 1.17.1 - a soft gradient tinted by the title, the film / tv mark and the initials (List1171.cs)
+                pic.Width = large ? 160 : pw; pic.Height = ph; pic.Background = TileBrush(r.Kind == "other" ? r.Raw : r.Title);
+                pic.Child = TileContent(r, large);
             }
         }
     }

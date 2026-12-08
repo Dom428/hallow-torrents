@@ -70,6 +70,7 @@ namespace HallowTorrents
             c.S.GroupShows = true;
             var dlg = w.SnapPictureDialog("w1"); if (dlg != null) Snap.Save(dlg, Path.Combine(dir, "dialog-picture.png"), 460, 0);
             w.Show("settings"); Snap.Save(w, Path.Combine(dir, "settings-1.17-full.png"), 1260, 5400);
+            Snap1171(c, w, dir);   // 1.17.1: "Posters need a source." and the tinted tiles (List1171.cs)
             // 600 torrents: the list only builds the rows on screen
             var many = new List<TorrentView>(); var names = Made117().Select(x => x.Name).ToList(); var rnd = new Random(3);
             for (int i = 0; i < 600; i++)
