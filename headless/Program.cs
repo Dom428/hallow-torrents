@@ -6,8 +6,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Hallow Torrents (headless)")]
 [assembly: AssemblyProduct("Hallow Torrents")]
 [assembly: AssemblyDescription("Hallow Torrents without a window: the engine, the Web API and the web interface")]
-[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0")]
-[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0")]
+[assembly: AssemblyVersion(HallowTorrents.BuildInfo.FileVersion)]
+[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.FileVersion)]
 
 namespace HallowTorrents
 {

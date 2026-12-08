@@ -84,6 +84,9 @@ namespace HallowTorrents.Tests
                 if (only == null || only == "unit" || only == "unit116") V116Unit();
                 if (only == null || only == "core116") Core116().Wait();
                 if (only == null || only == "app116") AppCopy116();
+                // 1.17: clean names, posters, the new list
+                if (only == null || only == "unit" || only == "unit117") V117Unit();
+                if (only == null || only == "app117") AppCopy117();
             }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             try { Directory.Delete(Dir, true); } catch { }

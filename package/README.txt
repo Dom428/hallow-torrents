@@ -28,6 +28,20 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.17 - CLEAN NAMES AND POSTERS
+- Clean titles: "The.Gilded.Age.S04E03.Aint.That.Good.News.1080p..." shows as "The Gilded Age - S4 E3 -
+  Aint That Good News", with Movie / Show / Pack / Collection and quality chips (1080p, x265, 5.1). The raw
+  name is in the tooltip and the details pane (copy button, or right-click > Copy name).
+- Posters: from your media server (Jellyfin / Emby / Plex) first; online (TVMaze, Wikipedia) only if you
+  turn it on in Settings > Pictures - it sends just the clean title and year, over your VPN; then a
+  finished download's poster.jpg / folder.jpg. Kept on this PC (50 MB at most). Right-click > Change
+  picture... to pick your own. Settings > Pictures turns it all off.
+- Episodes of a show are grouped under one show row (View > Group episodes by show, or per show).
+- Filter bar: All / Movies / Shows / Other, the states, and a search box.
+- View: Compact (no pictures), Comfortable or Large (big posters and banners). Expand the list (F11 or
+  Ctrl+E) hides the details pane. Quick with 500+ torrents.
+- Hallow Remote 1.34 and Remote for Android 1.11 show the clean names and posters on your phone.
+
 WHAT'S NEW IN 1.16.1 - THE DELETE KEY
 - Select a torrent and press Delete to remove it - it asks first, like the Remove button. Shift+Delete asks
   with "Also move its files to the Recycle Bin" already ticked. Typing in a box is never affected.

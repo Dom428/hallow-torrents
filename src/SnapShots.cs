@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace HallowTorrents
 {
-    public static class SnapShots
+    public static partial class SnapShots
     {
         public static void All(Application app, string dir)
         {
@@ -78,6 +78,7 @@ namespace HallowTorrents
             c.S.Cat("Movies").Handoff = true; c.S.Cat("Movies").LibraryFolder = @"\\NAS\media\Movies"; c.S.Cat("TV").Handoff = true; c.S.Cat("TV").LibraryFolder = @"\\NAS\media\TV"; c.S.Cat("TV").Move = true;
             c.S.ScheduleOn = true; c.S.Schedule.Add(new ScheduleRule { From = 18, To = 23, DownKBps = 4000, UpKBps = 300, Days = "weekdays" });
             c.SnapViews = Made();
+            var picDir = MadePictures(c);   // 1.17: made-up posters in a temp folder (never fetched)
             // v1.1: made-up RSS feeds / rules / grabs and statistics
             c.Rss = new Rss(null, null); var now = DateTime.Now;
             c.Rss.Data.Feeds.Add(new RssFeed { Id = "f1", Name = "Example TV releases", Url = "https://feeds.example.org/tv.xml", Minutes = 30, LastFetch = Family.Time(now.AddMinutes(-4)), LastCount = 50 });
@@ -173,6 +174,8 @@ namespace HallowTorrents
             Snap.Save(Dialogs.RemoveAllWindow(5, 4, null), Path.Combine(dir, "dialog-remove-all.png"), 480, 0);   // 1.12
             Snap.Save(Dialogs.LimitsWindow("Night.Sky.S01E02.720p.WEB", 2000, 100, null), Path.Combine(dir, "dialog-limits.png"), 420, 0);
             Snap.Save(CrashNotice.Make(Path.Combine(dir, "example.txt")), Path.Combine(dir, "crash.png"), 440, 0);
+            Snap117(c, w, dir);   // 1.17: the new list at every density
+            DropPictures(c, picDir);
         }
     }
 }

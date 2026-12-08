@@ -248,3 +248,34 @@ Check `ping`'s `version` >= 1.16 first (Hallow Remote 1.27 says "Update Hallow T
 - `folder` is the save folder's **last name only** (a drive root: its letter) - never a full path. `files[].name` is the path inside the torrent (`/` between folders); the first 200 files, and `moreFiles` (only there when there are more) says how many weren't sent. A magnet still getting info has no files yet.
 - `state`, `status`, `progress`, `eta`, `paused`, `complete`, `flagged`, `vpnLocked` mean the same as in `list`.
 - 1.10's `details` (why a magnet is stuck) answers here now: its engine fields stay (`magnet`, `engine`, `hasMetadata`, `peersFound`, `connected`, `trackers`, `dht`...), and MonoTorrent's own state is `engineState` (`state` is Hallow's text, like `list`). Tracker addresses can carry private passkeys - Hallow Remote passes only the fields above to a phone.
+
+## Clean names and posters (1.17)
+
+Check `ping`'s `version` >= 1.17. Nothing that was in `list` or `details` changed - the fields below are **added** to each torrent in `list` and to `details`, so an older Remote just ignores them (and a Remote must cope with them missing when Torrents is older: show `name` as before).
+
+| Field | What |
+|---|---|
+| `kind` | `movie`, `episode`, `season` (a season pack), `series` (several seasons / complete series), `collection` (several films in one torrent), `other` |
+| `kindLabel` | the chip's text: `Movie`, `Show` (an episode), `Pack` (season / series), `Collection`, `Other` |
+| `title` | the clean title: `The Gilded Age`, `Wildwood` (`""` for nothing better than the raw name) |
+| `line` | what to show as the row's title: `The Gilded Age · S4 E3 · Aint That Good News`, `Wildwood (2026)`, `Paper Lanterns · Season 1`; for `other` the raw name |
+| `year` | a film's year (or a show's, when the name has one), else `null` |
+| `season`, `seasonEnd` | `4` / `null`; a range `1` / `3` for "Seasons 1-3" |
+| `episode`, `episodeEnd` | `3` / `null`; `7` / `8` for S01E07E08 |
+| `episodeTitle` | `Aint That Good News` or `null` |
+| `airDate` | a dated episode's date `2026-11-05` or `null` |
+| `chips` | quality chips, in order: resolution, codec, audio, HDR - e.g. `["1080p","x265","5.1"]` (may be empty) |
+| `groupKey` | shows only (`episode`, `season`, `series`): the same for every torrent of one show, e.g. `show:the gilded age` - group by it; `null` otherwise |
+| `poster` | `true` when the PC has a small poster ready for it (`poster <hash>` returns it) |
+| `posterKey` | when `poster` is true: the picture's id (20 hex, the same for every episode of a show) - keep one copy per key; it changes only if the picture is replaced (then `poster` answers with the new key) |
+
+### `poster <hash>`
+
+`<hash>` like `details`. The picture comes from the PC's picture cache only (it's never looked up for the phone); pictures off in Settings > Pictures = always `false`.
+
+```
+ok {"hash":"<full hash>","poster":true,"posterKey":"3f2a...","type":"image/jpeg","bytes":14211,"jpeg":"<base64>"}
+ok {"hash":"<full hash>","poster":false}
+```
+
+The JPEG is at most 120 x 180 and **30 KB** (base64 about 40 KB). Errors: the hash errors, `error usage: poster <hash> (from list)`.

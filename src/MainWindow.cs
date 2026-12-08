@@ -40,6 +40,7 @@ namespace HallowTorrents
             Action ticked = () => Dispatcher.BeginInvoke(new Action(Refresh));
             c.Ticked += ticked;
             Closed += (s, e) => { c.Ticked -= ticked; c.MainClosed(); };
+            PreviewKeyDown += OnListKeys;   // 1.17: F11 / Ctrl+E expand the list
             PreviewKeyDown += OnDeleteKey;   // 1.16.1: Delete removes the selected torrent (asks first), Shift+Delete ticks "its files too"
             AllowDrop = true;
             Drop += (s, e) =>
@@ -154,54 +155,8 @@ namespace HallowTorrents
         void AskFile() { var f = Dialogs.PickFile("Torrent files (*.torrent)|*.torrent"); if (f != null) AskAdd(f); }
 
         // ---------------- Transfers
-        StackPanel listPanel, bannerPanel; Border details; string selected, filter = "All", detailTab = "general"; string bannerKey;
-        readonly Dictionary<string, Row> rows = new Dictionary<string, Row>();
-        class Row { public Border Box; public TextBlock Num, Name, Size, Pct, State, Down, Up, Eta, Peers, Ratio; public Border Fill, Badge; public Grid Bar; }
-        static readonly double[] Cols = { 34, -1, 80, 168, 128, 84, 84, 76, 70, 56 };
-        static readonly string[] ColNames = { "#", "Name", "Size", "Progress", "Status", "Down", "Up", "ETA", "Peers", "Ratio" };
-        Grid ColGrid()
-        {
-            var g = new Grid();
-            foreach (var w in Cols) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
-            return g;
-        }
-        TextBlock countText;
-        FrameworkElement TransfersPage()
-        {
-            rows.Clear(); bannerKey = null;
-            var dp = new DockPanel { Margin = new Thickness(24, 16, 24, 14) };
-            // 1.14: one main action (Add torrent file, in the accent), the rest quiet; Pause / Resume / Remove all on the right
-            var top = new DockPanel();
-            var all = Ui.Row(Ui.Ghost("Pause all", () => { if (!c.SnapMode) c.Core.PauseAll(); Refresh(); }), Ui.Ghost("Resume all", () => { if (!c.SnapMode) c.Core.ResumeAll(); Refresh(); }), Ui.Ghost("Remove all", AskRemoveAll));   // 1.12: Remove all
-            ((FrameworkElement)all.Children[all.Children.Count - 1]).Margin = new Thickness(0);
-            DockPanel.SetDock(all, Dock.Right); top.Children.Add(all);
-            var acts = Ui.Row(Ui.Btn("Add torrent file", AskFile, true), Ui.Ghost("Add magnet link", AskMagnet), Ui.Ghost("Create torrent", AskCreate));
-            top.Children.Add(acts);
-            DockPanel.SetDock(top, Dock.Top); dp.Children.Add(top);
-            bannerPanel = new StackPanel { Margin = new Thickness(0, 4, 0, 0) }; DockPanel.SetDock(bannerPanel, Dock.Top); dp.Children.Add(bannerPanel);
-            var chipRow = new DockPanel { Margin = new Thickness(0, 8, 0, 8) };
-            countText = Ui.Muted("", 11.5); countText.VerticalAlignment = VerticalAlignment.Center; countText.Margin = new Thickness(0, 0, 4, 0); DockPanel.SetDock(countText, Dock.Right); chipRow.Children.Add(countText);
-            var chips = new WrapPanel();
-            foreach (var f in new[] { "All", "Downloading", "Seeding", "Paused", "Done", "Flagged" })
-            {
-                var ff = f; var t = new ToggleButton { Content = f, Style = Ui.S("Pill"), IsChecked = f == filter, Margin = new Thickness(0, 0, 4, 0) };
-                t.Click += (s, e) => { filter = ff; foreach (ToggleButton o in chips.Children) o.IsChecked = (string)o.Content == ff; rows.Clear(); listPanel.Children.Clear(); RefreshTransfers(); };
-                chips.Children.Add(t);
-            }
-            chipRow.Children.Add(chips);
-            DockPanel.SetDock(chipRow, Dock.Top); dp.Children.Add(chipRow);
-            details = new Border { Height = 250, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(18, 4, 18, 12) };
-            DockPanel.SetDock(details, Dock.Bottom); dp.Children.Add(details);
-            var head = ColGrid(); head.Margin = new Thickness(4, 6, 4, 2);
-            for (int i = 0; i < ColNames.Length; i++) { var t = new TextBlock { Text = ColNames[i].ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.R("Muted"), Margin = new Thickness(8, 4, 8, 4), HorizontalAlignment = i >= 5 ? HorizontalAlignment.Right : HorizontalAlignment.Left }; Grid.SetColumn(t, i); head.Children.Add(t); }
-            var listBox = new DockPanel();
-            DockPanel.SetDock(head, Dock.Top); listBox.Children.Add(head);
-            listPanel = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
-            listBox.Children.Add(new ScrollViewer { Content = listPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10) });
-            BuildDetails();
-            return dp;
-        }        void Banners()
+        StackPanel bannerPanel; Border details; string selected, filter = "All", detailTab = "general"; string bannerKey;   // 1.17: the list itself is in List117.cs
+        void Banners()
         {
             var vpnOk = !c.Locked; var game = c.SnapMode ? c.Game : c.Game;
             var key = vpnOk + "|" + (c.SnapMode ? "" : c.Vpn.Key + c.Vpn.Server) + "|" + game + "|" + c.S.GameMode + "|" + c.S.LegalSeen + "|" + c.S.HandlerAsked + "|" + c.S.VpnSource + "|" + TrippedText + "|" + AutoLine + "|" + NotP2p;
@@ -247,72 +202,6 @@ namespace HallowTorrents
         string AutoLine { get { return c.SnapMode ? c.SnapAuto : c.Auto.Text; } }
         bool NotP2p { get { return c.SnapMode ? c.SnapNotP2p : c.Vpn.NotP2p; } }
         public const string Legal = "Torrenting itself is legal. Downloading or sharing copyrighted material without permission isn't. The VPN lock is for privacy - it doesn't change what the law allows.";
-        bool Match(TorrentView v)
-        {
-            switch (filter)
-            {
-                case "Downloading": return !v.Complete && !v.Paused;
-                case "Seeding": return v.State == "Seeding";
-                case "Paused": return v.Paused || v.State.StartsWith("Paused");
-                case "Done": return v.Complete;
-                case "Flagged": return v.Flagged || v.Scan == "threats";
-            }
-            return true;
-        }
-        void RefreshTransfers()
-        {
-            Banners();
-            var everything = c.Views(false); var views = everything.Where(Match).ToList();
-            var ids = new HashSet<string>(views.Select(v => v.Id));
-            foreach (var gone in rows.Keys.Where(k => !ids.Contains(k)).ToList()) { listPanel.Children.Remove(rows[gone].Box); rows.Remove(gone); }
-            int i = 0;
-            foreach (var v in views)
-            {
-                Row r; if (!rows.TryGetValue(v.Id, out r)) { r = MakeRow(v.Id); rows[v.Id] = r; }
-                if (listPanel.Children.IndexOf(r.Box) != i) { listPanel.Children.Remove(r.Box); listPanel.Children.Insert(i, r.Box); }
-                i++;
-                r.Num.Text = v.Queue.ToString(); r.Name.Text = v.Name; r.Size.Text = v.Size > 0 ? Fmt.Bytes(v.Size) : "?";
-                r.Pct.Text = v.Progress.ToString("0.0") + "%"; r.Fill.Width = Math.Max(0, Math.Min(1, v.Progress / 100)) * 96;
-                r.Fill.Background = v.Complete ? Ui.R("Green") : v.Paused || v.State.StartsWith("Waiting") || v.State.StartsWith("Paused") ? Ui.R("Faint") : Ui.R("AccentBrush");
-                r.Fill.Visibility = v.Progress > 0 ? Visibility.Visible : Visibility.Collapsed;
-                r.State.Text = v.Error != null ? "Error" : v.State;
-                r.State.Foreground = v.State == "Waiting for VPN" || v.Error != null ? Ui.R("Red") : v.State == "Seeding" || v.State.StartsWith("Done") ? Ui.R("Green") : v.State.StartsWith("Paused") ? Ui.R("Muted") : Ui.R("Text");
-                r.Down.Text = Fmt.Rate(v.DownRate); r.Up.Text = Fmt.Rate(v.UpRate);
-                r.Eta.Text = v.Complete ? "" : v.Eta.HasValue ? Plan.Eta((long)v.Eta.Value.TotalSeconds, 1) : v.DownRate > 0 ? "" : "∞";
-                r.Peers.Text = v.Seeds + " / " + v.Leechs; r.Ratio.Text = v.Ratio.ToString("0.00");
-                bool warn = v.Flagged || v.Scan == "threats"; r.Badge.Visibility = warn ? Visibility.Visible : Visibility.Collapsed;
-                r.Box.Background = v.Id == selected ? Ui.R("RowSel") : r.Box.IsMouseOver ? Ui.R("RowHover") : Brushes.Transparent;
-            }
-            if (countText != null) { var n = everything.Count; countText.Text = filter == "All" ? n + (n == 1 ? " torrent" : " torrents") : views.Count + " of " + n; }
-            if (views.Count == 0 && listPanel.Children.Count == 0)
-                listPanel.Children.Add(new TextBlock { Text = filter == "All" ? "No torrents yet. Add a .torrent file or a magnet link - or drop one here." : "Nothing here.", Foreground = Ui.R("Muted"), Margin = new Thickness(16, 18, 16, 18) });
-            else if (views.Count > 0 && listPanel.Children.Count > views.Count) foreach (var t in listPanel.Children.OfType<TextBlock>().ToList()) listPanel.Children.Remove(t);
-            UpdateLive();
-        }
-        // 1.14: a row is a rounded strip on the list's panel - no lines between rows; hover and selection tint it
-        Row MakeRow(string id)
-        {
-            var r = new Row(); var g = ColGrid();
-            Func<int, bool, TextBlock> cell = (col, rightAlign) => { var t = new TextBlock { FontSize = 12, Margin = new Thickness(8, 0, 8, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = rightAlign ? HorizontalAlignment.Right : HorizontalAlignment.Left }; Grid.SetColumn(t, col); g.Children.Add(t); return t; };
-            r.Num = cell(0, false); r.Num.Foreground = Ui.R("Muted"); r.Num.FontSize = 11.5;
-            var nameRow = new DockPanel { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(nameRow, 1);
-            r.Badge = Ui.Pill("Check before opening", "Amber", "AmberBg"); r.Badge.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(r.Badge, Dock.Right); nameRow.Children.Add(r.Badge);
-            r.Name = new TextBlock { FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }; nameRow.Children.Add(r.Name); g.Children.Add(nameRow);
-            r.Size = cell(2, false); r.Size.Foreground = Ui.R("TextSoft");
-            var pg = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(pg, 3);
-            r.Bar = new Grid { Width = 96, Height = 6, VerticalAlignment = VerticalAlignment.Center };
-            r.Bar.Children.Add(new Border { Background = Ui.R("LineDim"), CornerRadius = new CornerRadius(3) });
-            r.Fill = new Border { HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(3), Width = 0 }; r.Bar.Children.Add(r.Fill);
-            pg.Children.Add(r.Bar); r.Pct = new TextBlock { FontSize = 11.5, Margin = new Thickness(10, 0, 0, 0), Foreground = Ui.R("TextSoft"), VerticalAlignment = VerticalAlignment.Center }; pg.Children.Add(r.Pct); g.Children.Add(pg);
-            r.State = cell(4, false); r.Down = cell(5, true); r.Up = cell(6, true); r.Eta = cell(7, true); r.Peers = cell(8, true); r.Ratio = cell(9, true);
-            foreach (var t in new[] { r.Down, r.Up, r.Eta, r.Peers, r.Ratio }) { t.FontSize = 12; t.Foreground = Ui.R("TextSoft"); }
-            r.Box = new Border { Child = g, Height = 38, CornerRadius = new CornerRadius(6), Margin = new Thickness(4, 0, 4, 2), Background = Brushes.Transparent, Cursor = Cursors.Hand };
-            r.Box.MouseLeftButtonUp += (s, e) => Select(id);
-            r.Box.MouseEnter += (s, e) => { if (id != selected) r.Box.Background = Ui.R("RowHover"); };
-            r.Box.MouseLeave += (s, e) => { if (id != selected) r.Box.Background = Brushes.Transparent; };
-            return r;
-        }
-        public void Select(string id) { selected = id; foreach (var kv in rows) kv.Value.Box.Background = kv.Key == id ? Ui.R("RowSel") : Brushes.Transparent; BuildDetails(); }        public void SnapDetail(string id, string tab) { detailTab = tab; Select(id); }
 
         // ---------------- details
         TextBlock live;
@@ -330,7 +219,7 @@ namespace HallowTorrents
                 tb.Click += (s, e) => { detailTab = id; BuildDetails(); }; tabs.Children.Add(tb);
             }
             top.Children.Add(tabs);
-            var title = Ui.T(v.Name, 15, true); title.TextWrapping = TextWrapping.NoWrap; title.TextTrimming = TextTrimming.CharacterEllipsis; title.VerticalAlignment = VerticalAlignment.Center; title.Margin = new Thickness(0, 4, 0, 0); title.ToolTip = v.Name; top.Children.Add(title);
+            top.Children.Add(DetailsTitle(v));   // 1.17: the clean title, the raw name under it (copyable)
             DockPanel.SetDock(top, Dock.Top); dp.Children.Add(top);
             FrameworkElement body = detailTab == "files" ? FilesTab(v) : detailTab == "trackers" ? TrackersTab(v) : detailTab == "safety" ? SafetyTab(v) : GeneralTab(v);
             dp.Children.Add(body);

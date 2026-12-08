@@ -15,7 +15,7 @@ namespace HallowTorrents
         public TorSettings Prefs { get { return S; } }
     }
 
-    public static class RemoteApi
+    public static partial class RemoteApi
     {
         // a short, stable code for a torrent's state (Hallow's own state text stays in "state")
         public static string Code(TorrentView v)
@@ -52,6 +52,7 @@ namespace HallowTorrents
                     { "size", v.Size }, { "done", v.Done }, { "eta", !v.Complete && v.Eta.HasValue && v.Eta.Value.TotalSeconds < 8640000 ? (object)(long)v.Eta.Value.TotalSeconds : null },
                     { "seeds", v.Seeds }, { "peers", v.Leechs }, { "ratio", R(v.Ratio, 3) }, { "paused", v.Paused || (x != null && x.UserPaused) }, { "complete", v.Complete },
                     { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !(x != null && x.UserPaused) } });
+                AddParsed((Dictionary<string, object>)list[list.Count - 1], v.Name, core.Pictures);   // 1.17: the clean name (fields added only)
             }
             return new Dictionary<string, object> {
                 { "vpnLocked", locked }, { "held", core.Hold }, { "game", game }, { "downBps", core.TotalDown }, { "upBps", core.TotalUp },
@@ -103,6 +104,7 @@ namespace HallowTorrents
                 case "details": return arg.Length == 0 ? "error usage: details <hash> (from list)" : Details(core, arg);   // 1.16 (1.10's engine fields kept)
                 case "remove": return Remove(core, arg);   // 1.16
                 case "add-file": return AddFile(core, arg, added);   // 1.16
+                case "poster": return Poster(core, arg);   // 1.17: a small JPEG of its poster for the phone
             }
             return null;
         }
@@ -130,6 +132,7 @@ namespace HallowTorrents
                 { "category", v.Category ?? "" }, { "folder", folder }, { "paused", v.Paused || userPaused }, { "complete", v.Complete },
                 { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !userPaused }, { "files", files } };
             var n = (v.Files ?? new List<FileView>()).Count; if (n > MaxFiles) d["moreFiles"] = n - MaxFiles;
+            AddParsed(d, v.Name, null);   // 1.17: the clean name (fields added only)
             return d;
         }
         public static string Details(Core core, string hash)

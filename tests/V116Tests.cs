@@ -148,7 +148,7 @@ namespace HallowTorrents.Tests
                 try
                 {
                     string r = null; for (int i = 0; i < 60 && (r == null || !r.StartsWith("ok")); i++) { Thread.Sleep(250); r = Cmd(exe, dir, "ping"); }
-                    Ok(r != null && r.Contains("\"version\":\"1.16\""), label + ": ping " + r);
+                    Ok(r != null && r.Contains("\"version\":\"" + BuildInfo.Version + "\""), label + ": ping " + r);
                     r = PipeLine(dir, "add-file " + Convert.ToBase64String(t.Item1) + " --category Made Up Cat", 10000); var j = J(r);
                     Ok(j.ContainsKey("id") && (string)j["id"] == t.Item2 && (string)j["category"] == "Made Up Cat" && (bool)j["vpnLocked"] && (bool)j["asking"] == false, label + ": add-file over the pipe, waits for the VPN: " + r);
                     Ok(PipeLine(dir, "add-file " + Convert.ToBase64String(Encoding.UTF8.GetBytes("<html>nope</html>")), 10000) == "error that isn't a .torrent file", label + ": add-file of something else: not a .torrent");

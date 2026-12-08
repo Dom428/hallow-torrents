@@ -73,6 +73,7 @@ namespace HallowTorrents
             Proof.Alert += reason => WriteStatus();
             Proof.Start();
             Nas = new Nas(Core, () => S, Log); Nas.Start();   // v1.6: Send to Jellyfin
+            Core.Pictures = new Pictures(System.IO.Path.Combine(TorSettings.Dir, "posters"), () => S);   // 1.17: serves the app's saved posters to the phone (no lookups: no window code here)
             Watch.Start();
             Every(1000, Tick);
             Every(3000, CheckGame, 0);

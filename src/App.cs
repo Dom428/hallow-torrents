@@ -24,8 +24,8 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Torrents")]
 [assembly: AssemblyProduct("Hallow Torrents")]
 [assembly: AssemblyDescription("A game-aware torrent client that only runs over your VPN")]
-[assembly: AssemblyVersion(HallowTorrents.BuildInfo.Version + ".0")]
-[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.Version + ".0")]
+[assembly: AssemblyVersion(HallowTorrents.BuildInfo.FileVersion)]
+[assembly: AssemblyFileVersion(HallowTorrents.BuildInfo.FileVersion)]
 
 namespace HallowTorrents
 {
@@ -88,7 +88,7 @@ namespace HallowTorrents
         static string Res(string name) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using (var r = new StreamReader(s)) return r.ReadToEnd(); }
     }
 
-    public class Controller
+    public partial class Controller
     {
         public TorSettings S = TorSettings.Load();
         public readonly bool SnapMode;
@@ -139,6 +139,7 @@ namespace HallowTorrents
             Proof.Start();
             // v1.6: Send to Jellyfin (finished downloads to the NAS folder, Jellyfin told)
             Nas = new Nas(Core, () => S, Log); Nas.Start();
+            SetupPictures();   // v1.17: posters and banners for the list (Pictures117.cs, List117.cs)
             Watch.Start();
             var tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; tick.Tick += (s, e) => Tick(); tick.Start();
             var gt = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; gt.Tick += (s, e) => CheckGame(); gt.Start();

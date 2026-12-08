@@ -39,6 +39,18 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Clean names and posters (new in 1.17)
+
+![The Transfers list, Large](docs/list-large.png)
+
+- **Clean titles.** Release names are read for you: *The.Gilded.Age.S04E03.Aint.That.Good.News.1080p.HEVC.x265-MeGusta[EZTVx.to].mkv* shows as **The Gilded Age · S4 E3 · Aint That Good News**, *Wildwood (2026) [1080p] [WEBRip] [5.1] [YTS.GG - YTS.BZ]* as **Wildwood (2026)**. Under the title: a kind chip (Movie, Show, Pack, Collection) and quality chips (1080p, x265, 5.1, HDR). Group and site tags are dropped. The raw name is in the tooltip and in the details pane (select it, or use the copy button / right-click > Copy name).
+- **Posters.** A poster on the left of each row (or a wide banner in Large rows), from, in this order: **your media server** (Jellyfin, Emby or Plex - the address and key you saved on the Media server page, on your network only); **online, only if you turn it on** in Settings > Pictures (TVMaze for shows, Wikipedia for films - it sends just the cleaned-up title and year, over your VPN only, at most one request every 1.5 s, and asks you once before it starts); and the finished download's own **poster.jpg / folder.jpg / cover.jpg**. Pictures are kept on this PC (resized, 50 MB at most - the least recently shown go first). No picture yet: a tile with a film / TV mark and the initials. Right-click > **Change picture...** picks your own or looks it up again. Settings > Pictures turns any of it - or all of it - off.
+- **Shows grouped.** Episodes of one show sit under one show row (its poster, how many episodes, the combined progress and state); click it to open or close it. Turn grouping off under **View**, or for one show with right-click > Don't group this show.
+- **Filter and search.** All / Movies / Shows / Other, the states (Downloading, Seeding, Paused, Done, Flagged - click again to show all), and a search box (titles, episode names and raw names).
+- **Three densities** under **View**: Compact (1.16's rows, no pictures), Comfortable (small posters, the default) and Large (big posters and banners). **Expand the list** (the button next to View, **F11** or **Ctrl+E**) hides the details pane for more rows; it's remembered.
+- The list only builds the rows on screen, so 500+ torrents stay quick.
+- For your phone: `list` and `details` gain the clean fields (kind, title, year, season, episode, episode title, chips, show key) and a new `poster <hash>` command returns a small JPEG (30 KB at most) from the picture cache - see [REMOTE-CONTRACT.md](REMOTE-CONTRACT.md). Older Hallow Remotes ignore them.
+
 ## The Delete key (new in 1.16.1)
 
 Select a torrent and press **Delete** to remove it - it asks first, like the Remove button (Cancel has the focus, so a second key press never removes by accident). **Shift+Delete** asks with *Also move its files to the Recycle Bin* already ticked. Typing in a box, other pages and Ctrl/Alt+Delete are left alone.

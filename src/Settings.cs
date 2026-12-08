@@ -126,8 +126,20 @@ namespace HallowTorrents
         [DataMember] public string EmbyUrl, PlexUrl;
         [DataMember] public string PlexMovies, PlexShows;   // the Plex library sections (keys from /library/sections) for Movies and TV
         [DataMember] public string PlexMoviesName, PlexShowsName;
+        // ---- v1.17: the list's new look (Release117.cs, Pictures117.cs, List117.cs). 1.16 settings files have none of these: the
+        // [OnDeserializing] defaults below give them the same values a new install gets.
+        [DataMember] public bool PicturesOn = true;          // Settings > Pictures: posters and banners at all
+        [DataMember] public bool PicturesServer = true;      // ...from your media server (Jellyfin / Emby / Plex)
+        [DataMember] public bool PicturesOnline;             // ...from TVMaze / Wikipedia (off until you turn it on)
+        [DataMember] public bool PicturesOnlineOk;           // the one-time note "titles are sent to these services" was accepted
+        [DataMember] public bool PicturesLocal = true;       // ...from poster.jpg / folder.jpg / cover.jpg next to finished files
+        [DataMember] public string ListDensity = "comfortable";   // "compact" (no pictures) / "comfortable" (small posters) / "large"
+        [DataMember] public bool ListExpanded;               // the list fills the window (the details pane is hidden) - F11 / Ctrl+E
+        [DataMember] public bool GroupShows = true;          // episodes of one show under one row
+        [DataMember] public List<string> UngroupedShows;     // shows you un-grouped (their group keys)
+        [DataMember] public List<string> OpenShows;          // show groups you opened
 
-        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; Mode = "follow"; MaxActive = 3; RatioLimit = 2.0; AskOnAdd = true; Dht = true; Pex = true; AddPublicTrackers = true; Encryption = "prefer"; VpnSource = "hallow"; GameMode = "pause"; GameKBps = 200; ScanDone = true; BlocklistDays = 7; ApiPort = 8080; ApiBind = "127.0.0.1"; ApiSessionMinutes = 60; Perf = "balanced"; NasMovies = "Movies"; NasShows = "Shows"; MediaServer = "jellyfin"; }
+        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; Mode = "follow"; MaxActive = 3; RatioLimit = 2.0; AskOnAdd = true; Dht = true; Pex = true; AddPublicTrackers = true; Encryption = "prefer"; VpnSource = "hallow"; GameMode = "pause"; GameKBps = 200; ScanDone = true; BlocklistDays = 7; ApiPort = 8080; ApiBind = "127.0.0.1"; ApiSessionMinutes = 60; Perf = "balanced"; NasMovies = "Movies"; NasShows = "Shows"; MediaServer = "jellyfin"; PicturesOn = true; PicturesServer = true; PicturesLocal = true; ListDensity = "comfortable"; GroupShows = true; }
 
         public static TorSettings Load()
         {
@@ -167,6 +179,8 @@ namespace HallowTorrents
             if (ApiPort < 1024 || ApiPort > 65535) ApiPort = 8080;
             System.Net.IPAddress bindIp; if (string.IsNullOrWhiteSpace(ApiBind) || !System.Net.IPAddress.TryParse(ApiBind.Trim(), out bindIp)) ApiBind = "127.0.0.1"; else ApiBind = bindIp.ToString();
             if (ApiSessionMinutes < 1) ApiSessionMinutes = 60; if (ApiSessionMinutes > 1440) ApiSessionMinutes = 1440;
+            if (ListDensity != "compact" && ListDensity != "large") ListDensity = "comfortable";   // v1.17
+            if (UngroupedShows == null) UngroupedShows = new List<string>(); if (OpenShows == null) OpenShows = new List<string>();
             HallowTorrents.Perf.Fix(this);
         }
         public Category Cat(string name)

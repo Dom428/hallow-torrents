@@ -212,6 +212,8 @@ namespace HallowTorrents
             bl.Children.Add(Dialogs.Labeled("Update every", daysRow));
             blNote = Ui.Muted("", 12, 0); bl.Children.Add(blNote); blShow();
 
+            PicturesSection(page);   // 1.17
+
             // ---- safety
             var sf = Section(page, "Safety", "Finished downloads are checked for programs, scripts and shortcuts hiding in video or music downloads, and for disguised names like movie.mp4.exe. Hallow Torrents never opens a download by itself.");
             sf.Children.Add(Ui.Switch("Scan finished downloads for viruses with Windows' built-in protection (in the background, at the lowest priority)", S.ScanDone, on => { S.ScanDone = on; Saved(); }));
@@ -228,7 +230,7 @@ namespace HallowTorrents
             var hb = Ui.Row(Ui.Btn("Check for updates", () => c.CheckForUpdate(true)), Ui.Btn("Open data folder", () => c.OpenFolder(TorSettings.Dir))); hb.Margin = new Thickness(0, 4, 0, 8); h.Children.Add(hb);
             h.Children.Add(Ui.Muted(Legal, 12, 4));
             // ---- About (1.14.1): the one place that names what powers Hallow Torrents - everyday screens use Hallow's own words
-            var ab = Section(page, "About", "Hallow Torrents v" + Program.Version + ". What powers it - nothing is sent anywhere except torrent traffic over your VPN and the update check on GitHub.");
+            var ab = Section(page, "About", "Hallow Torrents v" + Program.Version + ". What powers it - nothing is sent anywhere except torrent traffic over your VPN, the update check on GitHub, and - only if you turn on online picture look-ups in Settings > Pictures - cleaned-up titles and years to TVMaze and Wikipedia over your VPN.");
             foreach (var line in AboutLines) ab.Children.Add(Ui.T("• " + line, 12, false, Ui.R("TextSoft"), 3));
             ab.Children.Add(Ui.Muted("Licences are in the licenses folder next to the app.", 12, 0));
 
