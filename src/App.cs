@@ -298,7 +298,7 @@ namespace HallowTorrents
             catch (Exception e) { Log("finish: " + e.Message); }
             try { if (Nas != null) Nas.Consider(x); } catch (Exception e) { Log("nas: " + e.Message); }   // v1.6: after Defender's scan
             ui.BeginInvoke(new Action(() => { var h = Ticked; if (h != null) h(); }));
-            if (x.Scan != "threats" && (x.Flags == null || x.Flags.Count == 0)) ui.BeginInvoke(new Action(() => Notify("Download finished", x.Name)));
+            if (x.Scan != "threats" && (x.Flags == null || x.Flags.Count == 0)) ui.BeginInvoke(new Action(() => NotifyFinished(x)));   // 1.18: with its poster (FinishToast118.cs)
         }
         public Task SendToLibrary(string id)
         {
