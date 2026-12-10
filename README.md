@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Download finished, with its poster (new in 1.18)
+
+When a download finishes you get a proper Windows notification: the poster on the left, the wide banner across the top when there is one, the clean name ("How To Rob A Bank (2026)") and its quality ("1080p · x265 · 5.1"). Click it to open Hallow Torrents. If the poster hasn't been found yet it's looked up first (up to 12 seconds); with no picture source it's still the clean name. It uses Hallow Torrents' own Start menu shortcut (the notification ID is put on it once); without that shortcut, or with notifications off for Hallow Torrents in Windows Settings, the old balloon is shown instead.
+
 ## Posters that turn up (new in 1.17.1)
 
 - **No more silent initials.** If pictures are on but nothing can find one - no media server address (or key) saved and online look-ups off - a calm strip at the top of the list says **Posters need a source.** with **Look up online** (the one-time note about what's sent comes first), **Connect media server** (opens the Media server page) and **Not now** (remembered). Settings > Pictures says the same reason in plain words.
