@@ -77,7 +77,9 @@ namespace HallowTorrents
                 if (!string.IsNullOrWhiteSpace(o.Comment)) c.Comment = o.Comment.Trim();
                 if (!string.IsNullOrWhiteSpace(o.SourceTag)) c.SetCustomSecure(new BEncodedString("source"), new BEncodedString(o.SourceTag.Trim()));   // inside the info dictionary, like other clients
                 c.CreatedBy = "Hallow Torrents " + Program.Version;
-                if (progress != null) c.Hashed += (s, e) => { try { progress(e.OverallCompletion); } catch { } };
+                // pieces are hashed on several threads, so reports can arrive out of order: only pass on a higher number (the bar never steps back)
+                var top = new double[] { -1 };
+                if (progress != null) c.Hashed += (s, e) => { lock (top) { if (e.OverallCompletion <= top[0]) return; top[0] = e.OverallCompletion; try { progress(top[0]); } catch { } } };
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(o.Output)));
                 var tmp = o.Output + ".part";
                 using (var f = File.Create(tmp)) await c.CreateAsync(src, f, token).ConfigureAwait(false);
