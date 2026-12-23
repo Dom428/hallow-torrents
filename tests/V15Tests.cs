@@ -109,6 +109,7 @@ namespace HallowTorrents.Tests
             {
                 var tf = await MakeTorrent(w, "DrillData", new[] { 48 * 1024 * 1024 }, "http://127.0.0.1:" + w.HttpPort + "/announce");
                 var tfSpeed = await MakeTorrent(w, "SpeedData", new[] { 6 * 1024 * 1024, 900000 }, "http://127.0.0.1:" + w.HttpPort + "/announce");
+                Thread.Sleep(1500);   // MonoTorrent applies an engine's speed limit about a second after it starts; without this the 48 MB can arrive before the limit does and the drill has no running download
                 int port = FreePort(); var save = Path.Combine(root, "dl"); var s = TestSettings(port, save);
                 var core = new Core(Path.Combine(root, "core"), () => s); var log = new List<string>(); core.Log += m => { lock (log) log.Add(m); };
                 var watchFile = Path.Combine(root, "adapters.txt"); const string up = "fake|Fake VPN|WireGuard Tunnel|up|127.0.0.3|127.0.0.1\n", down = "fake|Fake VPN|WireGuard Tunnel|down||\n";
