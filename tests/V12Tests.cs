@@ -198,7 +198,7 @@ namespace HallowTorrents.Tests
                         radarr.Post("/api/v2/torrents/resume", "hashes", hEp);
                         // seed until ratio: Radarr's seed criteria -> setShareLimits; at the limit it's pausedUP and the app may remove it
                         Ok(radarr.Post("/api/v2/torrents/setShareLimits", "hashes", hMovie, "ratioLimit", "0", "seedingTimeLimit", "-2", "inactiveSeedingTimeLimit", "-2").Key == 200, "torrents/setShareLimits ratio 0");
-                        Ok(Wait(() => StateOf(radarr, hMovie) == "pausedUP", 6000) && D(One(radarr, hMovie)["ratio_limit"]) == 0 && core.ManagerForTests(hMovie).State == MonoTorrent.Client.TorrentState.Stopped, "...ratio reached: seeding stopped, reported pausedUP with ratio_limit 0 (Radarr's \"seed goal reached\")");
+                        Ok(Wait(() => StateOf(radarr, hMovie) == "pausedUP" && core.ManagerForTests(hMovie).State == MonoTorrent.Client.TorrentState.Stopped, 6000) && D(One(radarr, hMovie)["ratio_limit"]) == 0, "...ratio reached: seeding stopped, reported pausedUP with ratio_limit 0 (Radarr's \"seed goal reached\")");
                         Ok(radarr.Post("/api/v2/torrents/setShareLimits", "hashes", hMovie, "ratioLimit", "-1", "seedingTimeLimit", "-1").Key == 200 && Wait(() => { var st = StateOf(radarr, hMovie); return st == "uploading" || st == "stalledUP"; }, 6000), "setShareLimits -1 (no limit): seeds again");
                         Ok(Directory.Exists(cp) && File.Exists(Path.Combine(cp, "file0.bin")), "the finished files were never moved away before the app imports them");
                         // categories, queue, force start
