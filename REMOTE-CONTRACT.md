@@ -279,3 +279,12 @@ ok {"hash":"<full hash>","poster":false}
 ```
 
 The JPEG is at most 120 x 180 and **30 KB** (base64 about 40 KB). Errors: the hash errors, `error usage: poster <hash> (from list)`.
+
+## Slow mode and Start now (1.19)
+
+Check `ping`'s `version` >= 1.19. Everything is **added** - nothing in `list`, `details` or status.json changed meaning.
+
+- `slow` / `slow toggle` (switch it), `slow on`, `slow off`, `slow status` (no change) -> `ok {"slow":bool,"downKBps":n,"upKBps":n}`. App and headless copy. Errors: `error usage: slow [on|off|toggle|status] (no argument = toggle)`.
+- `force <hash> [on|off]` (`on` when left out): start it now without waiting for its turn in the queue, or put it back in the queue -> `ok {"hash","forced":bool,"paused":bool,"vpnLocked":bool}`. It still waits for the VPN. Pause ends it. Errors: the hash errors (as `pause`), `error usage: force <hash> [on|off]`, `error it has finished downloading (resume it to seed)`.
+- `list`: each torrent gains `"forced"`; the top level gains `"slowMode"`. `details` gains `"forced"`.
+- status.json / `status`: `slowMode`, `slowDownKBps`, `slowUpKBps`. `menu` gains `slow-mode` ("Turn slow mode on" / "off"), `invoke slow-mode` switches it.

@@ -28,6 +28,20 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.19 - SLOW MODE, START NOW AND THE KEYBOARD
+- Slow mode: one click in the status bar (or Ctrl+L) limits everything to 1 MB/s down and 100 KB/s up.
+  Change the two limits in Settings > Downloads.
+- Start now: a download starts without waiting for its turn in the queue (details pane, right-click, or
+  Ctrl+Enter). Pause ends it. It still waits for your VPN.
+- Queued downloads show their place in line ("Queued - 2nd"); right-click moves one to the top or bottom.
+- Keyboard: arrows / Home / End pick a torrent, Space pauses or resumes, Ctrl+arrows move it in the queue,
+  Ctrl+O / Ctrl+U / Ctrl+V add, Ctrl+F searches, Esc clears the filters, Ctrl+1-4 tabs. F1 lists them all.
+- An empty list explains what to do (and offers Clear filters when the filters hide everything).
+- Big lists refresh faster.
+
+WHAT'S NEW IN 1.18 - DOWNLOAD FINISHED, WITH ITS POSTER
+- A Windows notification with the poster, the clean name and the quality when a download finishes.
+
 WHAT'S NEW IN 1.17.1 - POSTERS THAT TURN UP
 - If pictures are on but nothing can find one (no media server address saved, online look-ups off), the
   list says "Posters need a source." with Look up online, Connect media server and Not now. Settings >

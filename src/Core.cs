@@ -35,6 +35,7 @@ namespace HallowTorrents
         [DataMember] public List<int> Prio;       // per file: 0 skip, 1 low, 2 normal, 3 high (null = all normal)
         [DataMember] public int DownKBps, UpKBps; // per-torrent limits (0 = none)
         [DataMember] public bool Sequential, SuperSeed, NoLimit, LimitHit;
+        [DataMember] public bool Forced;          // 1.19: "Start now" - downloads without waiting for its turn in the queue (Pause ends it)
         [DataMember] public string Scan, ScanText; // "", "waiting", "scanning", "clean", "threats", "error"
         [DataMember] public List<string> Flags;    // "file|why"
         [DataMember] public string Handoff;        // what the library hand-off did (or why it didn't)
@@ -59,7 +60,7 @@ namespace HallowTorrents
     {
         public string Id, Name, State, Category, Scan, ScanText, Handoff, SavePath, Error, Hash;
         public long Size, Done, DownRate, UpRate, Up, Down; public double Progress, Ratio; public TimeSpan? Eta; public int Seeds, Leechs, Queue;
-        public bool Paused, Complete, Flagged, Sequential, SuperSeed; public int DownKBps, UpKBps; public string AddedAt, CompletedAt; public double SeedSecs;
+        public bool Paused, Complete, Flagged, Sequential, SuperSeed, Forced; public int DownKBps, UpKBps; public string AddedAt, CompletedAt; public double SeedSecs;
         public List<string> Flags = new List<string>(); public List<FileView> Files = new List<FileView>(); public List<TrackerView> Trackers = new List<TrackerView>();
     }
     public class FileView { public int Index; public string Path, Rel; public long Length; public double Progress; public int Prio; }
@@ -69,13 +70,15 @@ namespace HallowTorrents
     public static class Plan
     {
         // RatioCap / SeedCap (v1.2, the Web API's per-torrent share limits): null = use RatioGoal / the global minutes, negative = no limit
-        public class Item { public string Id; public int Queue; public bool UserPaused, Complete, LimitHit, NoLimit; public double Ratio, SeedMinutes, RatioGoal; public double? RatioCap, SeedCap; }
+        public class Item { public string Id; public int Queue; public bool UserPaused, Complete, LimitHit, NoLimit, Forced; public double Ratio, SeedMinutes, RatioGoal; public double? RatioCap, SeedCap; }
         public static HashSet<string> Running(IList<Item> items, int maxActive, string hold, double seedMinutesLimit)
         {
             var r = new HashSet<string>();
             if (hold == "vpn" || hold == "game") return r;
             foreach (var i in items.Where(x => x.Complete && !x.UserPaused && !LimitReached(x, seedMinutesLimit))) r.Add(i.Id);
-            foreach (var i in items.Where(x => !x.Complete && !x.UserPaused).OrderBy(x => x.Queue).Take(Math.Max(1, maxActive))) r.Add(i.Id);
+            // 1.19: a forced download ("Start now") runs on top of "downloads at once" - it doesn't take a queued one's place
+            foreach (var i in items.Where(x => !x.Complete && !x.UserPaused && x.Forced)) r.Add(i.Id);
+            foreach (var i in items.Where(x => !x.Complete && !x.UserPaused && !x.Forced).OrderBy(x => x.Queue).Take(Math.Max(1, maxActive))) r.Add(i.Id);
             return r;
         }
         public static bool LimitReached(Item i, double seedMinutesLimit)
@@ -504,7 +507,7 @@ namespace HallowTorrents
         double GoalOf(Entry x) { var c = S.Cat(x.Category); return c != null && c.RatioGoal > 0 ? c.RatioGoal : S.RatioLimit; }
         public HashSet<string> Wanted()
         {
-            List<Plan.Item> items; lock (lk) items = Entries.Select(x => new Plan.Item { Id = x.Id, Queue = x.Queue, UserPaused = x.UserPaused, Complete = x.CompletedAt != null, LimitHit = x.LimitHit, NoLimit = x.NoLimit, Ratio = RatioOf(x), SeedMinutes = x.SeedSecs / 60, RatioGoal = GoalOf(x), RatioCap = x.ShareRatio, SeedCap = x.ShareMinutes }).ToList();
+            List<Plan.Item> items; lock (lk) items = Entries.Select(x => new Plan.Item { Id = x.Id, Queue = x.Queue, UserPaused = x.UserPaused, Complete = x.CompletedAt != null, LimitHit = x.LimitHit, NoLimit = x.NoLimit, Forced = x.Forced, Ratio = RatioOf(x), SeedMinutes = x.SeedSecs / 60, RatioGoal = GoalOf(x), RatioCap = x.ShareRatio, SeedCap = x.ShareMinutes }).ToList();
             foreach (var i in items) if (i.Complete && !i.UserPaused && !i.LimitHit && Plan.LimitReached(i, S.SeedMinutes)) { var x = Get(i.Id); if (x != null && !x.NoLimit) { x.LimitHit = true; L("limit reached " + x.Id); } }
             return Plan.Running(items, S.MaxActive, Hold, S.SeedMinutes);
         }
@@ -549,9 +552,11 @@ namespace HallowTorrents
         }
 
         // ---------------- your actions
-        public void Pause(string id) { var x = Get(id); if (x == null) return; x.UserPaused = true; Save(); Kick(); }
+        public void Pause(string id) { var x = Get(id); if (x == null) return; x.UserPaused = true; x.Forced = false; Save(); Kick(); }
+        // 1.19: "Start now" (skip the queue), or back to waiting for its turn; on also resumes it
+        public void ForceStart(string id, bool on) { var x = Get(id); if (x == null) return; x.Forced = on; if (on) { x.UserPaused = false; if (x.LimitHit) { x.LimitHit = false; x.NoLimit = true; } } Save(); Kick(); }
         public void Resume(string id) { var x = Get(id); if (x == null) return; x.UserPaused = false; if (x.LimitHit) { x.LimitHit = false; x.NoLimit = true; } Save(); Kick(); }
-        public void PauseAll() { lock (lk) foreach (var x in Entries) x.UserPaused = true; Save(); Kick(); }
+        public void PauseAll() { lock (lk) foreach (var x in Entries) { x.UserPaused = true; x.Forced = false; } Save(); Kick(); }
         public void ResumeAll() { lock (lk) foreach (var x in Entries) { x.UserPaused = false; if (x.LimitHit) { x.LimitHit = false; x.NoLimit = true; } } Save(); Kick(); }
         public void Move(string id, int delta)
         {
@@ -885,7 +890,7 @@ namespace HallowTorrents
             {
                 var m = M(x.Id);
                 var v = new TorrentView { Id = x.Id, Hash = x.Id, Name = x.Name, Category = x.Category, Scan = x.Scan, ScanText = DefenderScan.Shown(x.ScanText), Handoff = x.Handoff, SavePath = x.SavePath, Size = x.Size, Up = x.Up, Down = x.Down, Queue = x.Queue + 1,
-                    Paused = x.UserPaused, Complete = x.CompletedAt != null, Flagged = x.Flags != null && x.Flags.Count > 0, Flags = (x.Flags ?? new List<string>()).ToList(), Sequential = x.Sequential, SuperSeed = x.SuperSeed,
+                    Paused = x.UserPaused, Complete = x.CompletedAt != null, Flagged = x.Flags != null && x.Flags.Count > 0, Flags = (x.Flags ?? new List<string>()).ToList(), Sequential = x.Sequential, SuperSeed = x.SuperSeed, Forced = x.Forced && x.CompletedAt == null,
                     DownKBps = x.DownKBps, UpKBps = x.UpKBps, AddedAt = x.AddedAt, CompletedAt = x.CompletedAt, SeedSecs = x.SeedSecs, Ratio = RatioOf(x) };
                 if (m != null)
                 {

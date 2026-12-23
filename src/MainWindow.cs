@@ -42,6 +42,7 @@ namespace HallowTorrents
             Closed += (s, e) => { c.Ticked -= ticked; c.MainClosed(); };
             PreviewKeyDown += OnListKeys;   // 1.17: F11 / Ctrl+E expand the list
             PreviewKeyDown += OnDeleteKey;   // 1.16.1: Delete removes the selected torrent (asks first), Shift+Delete ticks "its files too"
+            PreviewKeyDown += OnKeys119;   // 1.19: the list without a mouse, Ctrl+O / U / V / F / L, Esc, Ctrl+1..4, F1 (Keys119.cs)
             AllowDrop = true;
             Drop += (s, e) =>
             {
@@ -95,6 +96,7 @@ namespace HallowTorrents
             var bar = new DockPanel { Background = Ui.R("Side"), Height = 28 };
             meter = new TextBlock { FontSize = 11.5, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
             DockPanel.SetDock(meter, Dock.Right); bar.Children.Add(meter);
+            var slow = SlowButton(); DockPanel.SetDock(slow, Dock.Right); bar.Children.Add(slow);   // 1.19: slow mode
             sayText = new TextBlock { FontSize = 11.5, Foreground = Ui.R("TextSoft"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             bar.Children.Add(sayText);
             var barWrap = new Border { BorderBrush = Ui.R("LineDim"), BorderThickness = new Thickness(0, 1, 0, 0), Child = bar };
@@ -110,6 +112,7 @@ namespace HallowTorrents
             foreach (var id0 in MorePages) { var id = id0; var p = Pages.First(x => x[0] == id); m.Items.Add(mi(p[1], p[2], () => Show(id))); }
             m.Items.Add(new Separator());
             m.Items.Add(mi("Settings", "gear", () => Show("settings")));
+            var ks = mi("Keyboard shortcuts", null, ShowShortcuts); ks.InputGestureText = "F1"; m.Items.Add(ks);   // 1.19
             m.Items.Add(new Separator());
             m.Items.Add(new MenuItem { Header = "Hallow Torrents v" + Program.Version, IsEnabled = false, Foreground = Ui.R("Muted") });
             return m;
@@ -136,6 +139,7 @@ namespace HallowTorrents
         }
         public void Refresh()
         {
+            UpdateSlow();   // 1.19
             if (meter != null) meter.Text = (c.Locked ? "VPN LOCK · stopped" : "VPN · " + (c.SnapMode ? "10.5.0.2" : c.Vpn.Ip + "")) + "   ↓ " + Fmt.Rate(c.DownRate) + "   ↑ " + Fmt.Rate(c.UpRate);
             if (page == "transfers" && listPanel != null) RefreshTransfers();
             else if (page == "stats" && statsBox != null) RefreshStats();
@@ -209,7 +213,7 @@ namespace HallowTorrents
         {
             if (details == null) return; live = null;
             var all = c.Views(true); var v = all.FirstOrDefault(x => x.Id == selected);
-            if (v == null) { details.Child = new TextBlock { Text = "Click a torrent to see its details, files and safety check.", Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }; return; }
+            if (v == null) { details.Child = new TextBlock { Text = selected != null && selected.StartsWith("g:") ? "A show - Enter or a click opens it; pick an episode to see its details." : "Click a torrent - or use ↑ ↓ - to see its details, files and safety check. F1 lists every shortcut.", Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }; return; }
             var dp = new DockPanel();
             var top = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, -10, 0) }; DockPanel.SetDock(tabs, Dock.Right);   // 1.14: text tabs, the open one underlined
@@ -245,7 +249,8 @@ namespace HallowTorrents
             var l = new StackPanel(); var r = new StackPanel(); Grid.SetColumn(r, 1); grid.Children.Add(l); grid.Children.Add(r);
             Action<StackPanel, string, string> kv = (p, k, val) => { var d = new DockPanel { Margin = new Thickness(0, 1, 16, 1) }; var kt = Ui.Muted(k, 12); kt.Width = 100; d.Children.Add(kt); var vt = Ui.T(val ?? "-", 12); vt.TextWrapping = TextWrapping.NoWrap; vt.TextTrimming = TextTrimming.CharacterEllipsis; d.Children.Add(vt); p.Children.Add(d); };
             kv(l, "Save to", v.SavePath); kv(l, "Size", v.Size > 0 ? Fmt.Bytes(v.Size) : "not known yet"); kv(l, "Added", Nice(v.AddedAt)); kv(l, "Finished", Nice(v.CompletedAt));
-            kv(r, "Info hash", v.Hash); kv(r, "Queue", "#" + v.Queue); kv(r, "Own limits", v.DownKBps == 0 && v.UpKBps == 0 ? "none" : "↓ " + (v.DownKBps > 0 ? v.DownKBps + " KB/s" : "-") + "  ↑ " + (v.UpKBps > 0 ? v.UpKBps + " KB/s" : "-"));
+            kv(r, "Info hash", v.Hash); kv(r, "Queue", QueueLine.Detail(v, waiting, c.S.MaxActive));   // 1.19: its place in line
+            kv(r, "Own limits", v.DownKBps == 0 && v.UpKBps == 0 ? "none" : "↓ " + (v.DownKBps > 0 ? v.DownKBps + " KB/s" : "-") + "  ↑ " + (v.UpKBps > 0 ? v.UpKBps + " KB/s" : "-"));
             var catRow = new WrapPanel(); catRow.Children.Add(new TextBlock { Text = "Category", Width = 100, Foreground = Ui.R("Muted"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
             foreach (var cc in c.S.Categories) { var n = cc.Name; var t = new ToggleButton { Content = n, Style = Ui.S("Chip"), IsChecked = n == v.Category, Margin = new Thickness(0, 0, 4, 2), Padding = new Thickness(8, 1, 8, 2), FontSize = 11 }; t.Click += (s, e) => { if (!c.SnapMode) c.Core.SetCategory(v.Id, n); BuildDetails(); }; catRow.Children.Add(t); }
             r.Children.Add(catRow);
@@ -256,6 +261,7 @@ namespace HallowTorrents
             sp.Children.Add(sw);
             var acts = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };   // 1.14: Pause / Resume framed, the rest quiet
             acts.Children.Add(v.Paused ? Ui.Btn("Resume", () => { if (!c.SnapMode) c.Core.Resume(v.Id); Refresh(); BuildDetails(); }) : Ui.Btn("Pause", () => { if (!c.SnapMode) c.Core.Pause(v.Id); Refresh(); BuildDetails(); }));
+            if (!v.Complete) acts.Children.Add(Ui.Ghost(v.Forced ? "Back to the queue" : "Start now", () => SetForced(v, !v.Forced), v.Forced ? "Wait for its turn again (Ctrl+Enter)" : "Download it now without waiting for its turn in the queue (Ctrl+Enter)"));   // 1.19
             acts.Children.Add(Ui.Ghost("Move up", () => { if (!c.SnapMode) c.Core.Move(v.Id, -1); Refresh(); }));
             acts.Children.Add(Ui.Ghost("Move down", () => { if (!c.SnapMode) c.Core.Move(v.Id, 1); Refresh(); }));
             acts.Children.Add(Ui.Ghost("Speed limits...", () => { var w = Dialogs.LimitsWindow(v.Name, v.DownKBps, v.UpKBps, a => { if (a != null) Do(() => c.Core.SetLimits(v.Id, a[0], a[1])); }); Dialogs.Own(w, this); w.ShowDialog(); }));

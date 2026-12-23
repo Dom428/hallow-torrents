@@ -51,12 +51,12 @@ namespace HallowTorrents
                     { "downBps", v.DownRate }, { "upBps", v.UpRate }, { "state", v.State }, { "status", Code(v) }, { "category", v.Category ?? "" },
                     { "size", v.Size }, { "done", v.Done }, { "eta", !v.Complete && v.Eta.HasValue && v.Eta.Value.TotalSeconds < 8640000 ? (object)(long)v.Eta.Value.TotalSeconds : null },
                     { "seeds", v.Seeds }, { "peers", v.Leechs }, { "ratio", R(v.Ratio, 3) }, { "paused", v.Paused || (x != null && x.UserPaused) }, { "complete", v.Complete },
-                    { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !(x != null && x.UserPaused) } });
+                    { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !(x != null && x.UserPaused) }, { "forced", v.Forced } });   // 1.19: forced (added only)
                 AddParsed((Dictionary<string, object>)list[list.Count - 1], v.Name, core.Pictures);   // 1.17: the clean name (fields added only)
             }
             return new Dictionary<string, object> {
                 { "vpnLocked", locked }, { "held", core.Hold }, { "game", game }, { "downBps", core.TotalDown }, { "upBps", core.TotalUp },
-                { "count", list.Count }, { "torrents", list } };
+                { "count", list.Count }, { "torrents", list }, { "slowMode", core.Prefs != null && core.Prefs.SlowMode } };   // 1.19: slowMode (added only)
         }
 
         public static Dictionary<string, object> Stats(Core core)
@@ -105,6 +105,7 @@ namespace HallowTorrents
                 case "remove": return Remove(core, arg);   // 1.16
                 case "add-file": return AddFile(core, arg, added);   // 1.16
                 case "poster": return Poster(core, arg);   // 1.17: a small JPEG of its poster for the phone
+                case "force": return Force(core, arg);   // 1.19: start now (skip the queue) / back to the queue (Queue119.cs)
             }
             return null;
         }
@@ -130,7 +131,7 @@ namespace HallowTorrents
                 { "down", v.DownRate }, { "up", v.UpRate }, { "downBps", v.DownRate }, { "upBps", v.UpRate }, { "downloaded", v.Down }, { "uploaded", v.Up },
                 { "ratio", R(v.Ratio, 3) }, { "eta", Eta(v) }, { "peers", v.Leechs }, { "seeds", v.Seeds }, { "added", v.AddedAt }, { "completed", v.CompletedAt },
                 { "category", v.Category ?? "" }, { "folder", folder }, { "paused", v.Paused || userPaused }, { "complete", v.Complete },
-                { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !userPaused }, { "files", files } };
+                { "flagged", v.Flagged || v.Scan == "threats" }, { "vpnLocked", locked && !userPaused }, { "files", files }, { "forced", v.Forced } };   // 1.19: forced (added only)
             var n = (v.Files ?? new List<FileView>()).Count; if (n > MaxFiles) d["moreFiles"] = n - MaxFiles;
             AddParsed(d, v.Name, null);   // 1.17: the clean name (fields added only)
             return d;

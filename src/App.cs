@@ -251,8 +251,8 @@ namespace HallowTorrents
             if (quitting || ticking) return;
             var gameLimit = Game != null && S.GameMode == "limit" ? S.GameKBps : 0;
             var rule = S.ScheduleOn ? Scheduler.Active(S.Schedule, DateTime.Now) : null;
-            Core.LimitDown = Scheduler.Min(S.DownKBps, rule == null ? 0 : rule.DownKBps, gameLimit);
-            Core.LimitUp = Scheduler.Min(S.UpKBps, rule == null ? 0 : rule.UpKBps, gameLimit);
+            Core.LimitDown = Scheduler.Min(S.DownKBps, rule == null ? 0 : rule.DownKBps, gameLimit, SlowModes.Down(S));   // 1.19: + slow mode
+            Core.LimitUp = Scheduler.Min(S.UpKBps, rule == null ? 0 : rule.UpKBps, gameLimit, SlowModes.Up(S));
             Core.GameHold = Game != null && S.GameMode == "pause";
             Core.Gaming = Game != null && S.GameMode == "limit";   // v1.5: the light "while gaming" profile
             ticking = true;
@@ -577,6 +577,7 @@ namespace HallowTorrents
             d["vpnRequired"] = true; d["vpnLocked"] = !Core.EngineUp; d["vpnSource"] = S.VpnSource; d["vpnAdapter"] = Vpn.Ok ? Vpn.Adapter : null; d["vpnServer"] = Vpn.Server;
             d["game"] = Game; d["gameMode"] = S.GameMode; d["held"] = Core.Hold;
             d["limitDownKBps"] = Core.LimitDown; d["limitUpKBps"] = Core.LimitUp;
+            d["slowMode"] = S.SlowMode; d["slowDownKBps"] = S.SlowDownKBps; d["slowUpKBps"] = S.SlowUpKBps;   // 1.19
             d["lastCrash"] = Crash.LastTime() == null ? null : Family.Time(Crash.LastTime().Value);
             // v1.1 (counts only)
             d["rssFeeds"] = Rss == null ? 0 : Rss.Data.Feeds.Count; d["rssRules"] = Rss == null ? 0 : Rss.Data.Rules.Count(r => r.Enabled);
@@ -618,11 +619,12 @@ namespace HallowTorrents
             // v1.4: list, stats, pause <hash>, resume <hash> - what a phone page needs (Hallow Remote; REMOTE-CONTRACT.md)
             // 1.16: details <hash> (1.10's "details" answers there now, its engine fields kept), remove <hash> [--files], add-file <base64>
             var remote = RemoteApi.Pipe(cmd, arg, Core, Game, x => ui.BeginInvoke(new Action(() => Notify("Torrent added", x.Name + (Locked ? " - it starts when your VPN is connected." : "")))));
-            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file") WriteStatus(); return remote; }
+            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file" || cmd == "force") WriteStatus(); return remote; }
             // v1.5: speedtest, leak-drill, watchdog
             var proof = Proof == null ? null : Proof.Pipe(cmd, arg, () => ResumeAfterWatchdog()); if (proof != null) { WriteStatus(); return proof; }
             if (cmd == "nas-status") return Nas == null ? "error not ready" : "ok " + Family.Json(Nas.Json());   // v1.6
             var auto = VpnAuto.Pipe(cmd, arg, S, a => RunOnUi(() => { a(); S.Fix(); S.Save(); }), Auto, SwitchP2p, Vpn, HallowStatus); if (auto != null) { WriteStatus(); return auto; }   // v1.9
+            var slow = SlowModes.Pipe(cmd, arg, S, a => RunOnUi(() => { a(); S.Fix(); S.Save(); })); if (slow != null) { WriteStatus(); return slow; }   // 1.19: slow mode
             if (TorSettings.TestDir != null && cmd.StartsWith("test-")) return OnUi(() => TestCommand(cmd, arg));
             return "error unknown command";
         }
@@ -638,6 +640,7 @@ namespace HallowTorrents
                 new Dictionary<string, object> { { "id", "pause-all" }, { "label", "Pause all" } },
                 new Dictionary<string, object> { { "id", "resume-all" }, { "label", "Resume all" } },
                 new Dictionary<string, object> { { "id", "-" } },
+                new Dictionary<string, object> { { "id", "slow-mode" }, { "label", S.SlowMode ? "Turn slow mode off" : "Turn slow mode on" } },   // 1.19
                 new Dictionary<string, object> { { "id", "add-magnet" }, { "label", "Add magnet link..." } },
                 new Dictionary<string, object> { { "id", "connect-vpn" }, { "label", "Connect Hallow VPN" }, { "enabled", Locked } },
                 new Dictionary<string, object> { { "id", "switch-p2p" }, { "label", "Switch to a P2P server" }, { "enabled", Vpn.NotP2p } },   // 1.9
@@ -649,6 +652,7 @@ namespace HallowTorrents
             {
                 case "pause-all": Core.PauseAll(); WriteStatus(); return "ok";
                 case "resume-all": Core.ResumeAll(); WriteStatus(); return "ok";
+                case "slow-mode": S.SlowMode = !S.SlowMode; S.Save(); WriteStatus(); { var h = Ticked; if (h != null) h(); } return "ok";   // 1.19
                 case "add-magnet": ShowMain("transfers"); if (main != null) main.AskMagnet(); return "ok";
                 case "connect-vpn": { var e = ConnectVpn(); return e == null ? "ok" : "error " + e; }
                 case "switch-p2p": { var e = SwitchP2p(); return e == null ? "ok" : "error " + e; }   // 1.9

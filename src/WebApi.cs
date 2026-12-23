@@ -340,7 +340,7 @@ namespace HallowTorrents
                 case "torrents/delete": { var del = Bool(r.Arg("deleteFiles")); foreach (var x in Pick(r)) { var err = Core.Remove(x.Id, del).Result; L("removed " + x.Id + (del ? " (files to the Recycle Bin)" : "") + (err != null ? ": " + err : "")); } return Ok(); }
                 case "torrents/pause": case "torrents/stop": foreach (var x in Pick(r)) Core.Pause(x.Id); return Ok();
                 case "torrents/resume": case "torrents/start": foreach (var x in Pick(r)) Core.Resume(x.Id); return Ok();
-                case "torrents/setForceStart": if (Bool(r.Arg("value"))) foreach (var x in Pick(r)) Core.Resume(x.Id); return Ok();
+                case "torrents/setForceStart": { var on = Bool(r.Arg("value")); foreach (var x in Pick(r)) if (!on || x.CompletedAt == null) Core.ForceStart(x.Id, on); else Core.Resume(x.Id); return Ok(); }   // 1.19: a real force start (skips the queue)
                 case "torrents/recheck": foreach (var x in Pick(r)) Core.Recheck(x.Id); return Ok();
                 case "torrents/topPrio": foreach (var x in Pick(r).OrderByDescending(e => e.Queue)) Core.Move(x.Id, int.MinValue); return Ok();
                 case "torrents/bottomPrio": foreach (var x in Pick(r).OrderBy(e => e.Queue)) Core.Move(x.Id, int.MaxValue); return Ok();
@@ -517,7 +517,7 @@ namespace HallowTorrents
                 { "ratio_limit", RatioLimitOf(x) }, { "seeding_time_limit", x.ShareMinutes.HasValue ? (long)x.ShareMinutes.Value : -2L }, { "inactive_seeding_time_limit", -2 },
                 { "max_ratio", goal > 0 || (x.ShareRatio.HasValue && x.ShareRatio.Value >= 0) ? goal : -1 }, { "max_seeding_time", x.ShareMinutes ?? (s.SeedMinutes > 0 ? s.SeedMinutes : -1) }, { "max_inactive_seeding_time", -1 },
                 { "seeding_time", (long)x.SeedSecs }, { "time_active", (long)x.SeedSecs }, { "num_seeds", v.Seeds }, { "num_leechs", v.Leechs }, { "num_complete", v.Seeds }, { "num_incomplete", v.Leechs },
-                { "priority", v.Complete ? 0 : v.Queue }, { "force_start", false }, { "seq_dl", x.Sequential }, { "f_l_piece_prio", false }, { "super_seeding", x.SuperSeed }, { "auto_tmm", false },
+                { "priority", v.Complete ? 0 : v.Queue }, { "force_start", x.Forced && x.CompletedAt == null }, { "seq_dl", x.Sequential }, { "f_l_piece_prio", false }, { "super_seeding", x.SuperSeed }, { "auto_tmm", false },
                 { "dl_limit", x.DownKBps > 0 ? x.DownKBps * 1024 : -1 }, { "up_limit", x.UpKBps > 0 ? x.UpKBps * 1024 : -1 }, { "availability", v.Complete ? -1.0 : (v.Seeds > 0 ? 1.0 : 0.0) },
                 { "magnet_uri", x.Magnet ?? ("magnet:?xt=urn:btih:" + x.Id + "&dn=" + Uri.EscapeDataString(x.Name ?? "")) }, { "tracker", "" }, { "trackers_count", 0 }, { "private", false } };
         }

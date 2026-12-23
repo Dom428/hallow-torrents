@@ -115,6 +115,10 @@ namespace HallowTorrents
             d.Children.Add(Dialogs.Labeled("Downloads at once", NumField(S.MaxActive, x => { S.MaxActive = x; Saved(); if (!c.SnapMode) c.Core.Kick(); }, 1, 50)));
             d.Children.Add(Dialogs.Labeled("Download limit KB/s", NumField(S.DownKBps, x => { S.DownKBps = x; Saved(); })));
             d.Children.Add(Dialogs.Labeled("Upload limit KB/s", NumField(S.UpKBps, x => { S.UpKBps = x; Saved(); })));
+            // 1.19: slow mode - one switch (Ctrl+L, the status bar) for two lower limits
+            d.Children.Add(Ui.Switch("Slow mode - Ctrl+L or the status bar switches it", S.SlowMode, on => { S.SlowMode = on; Saved(); if (!c.SnapMode) c.WriteStatus(); }));
+            d.Children.Add(Dialogs.Labeled("Slow mode down KB/s", NumField(S.SlowDownKBps, x => { S.SlowDownKBps = x; Saved(); }, 1, SlowModes.Max)));
+            d.Children.Add(Dialogs.Labeled("Slow mode up KB/s", NumField(S.SlowUpKBps, x => { S.SlowUpKBps = x; Saved(); }, 1, SlowModes.Max)));
             var rf = Ui.Field(S.RatioLimit.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), 90);
             rf.LostFocus += (s, e) => { double x; if (double.TryParse(rf.Text.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x) && x >= 0 && x < 1000) { S.RatioLimit = x; Saved(); } };
             d.Children.Add(Dialogs.Labeled("Stop seeding at ratio", rf));

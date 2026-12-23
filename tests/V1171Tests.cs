@@ -214,7 +214,7 @@ namespace HallowTorrents.Tests
             var n = new TorSettings(); n.Fix();
             Ok(!n.PicturesHintDismissed, "1.17.1 a new install: not dismissed");
             Ok(FromJson("{\"PicturesHintDismissed\":true}").PicturesHintDismissed && FromJson("{\"PicturesHintDismissed\":true}").PicturesOn, "1.17.1 Not now is saved and read back (other defaults unchanged)");
-            Ok(BuildInfo.Version == "1.17.1" && BuildInfo.FileVersion == "1.17.1.0", "1.17.1 version " + BuildInfo.Version + " / file version " + BuildInfo.FileVersion);
+            Ok(BuildInfo.FileVersion == string.Join(".", (BuildInfo.Version + ".0.0.0").Split('.').Take(4)), "version " + BuildInfo.Version + " and file version " + BuildInfo.FileVersion + " in step");   // 1.19: was pinned to 1.17.1
         }
     }
 }

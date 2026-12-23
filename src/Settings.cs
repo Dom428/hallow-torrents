@@ -65,6 +65,8 @@ namespace HallowTorrents
         [DataMember] public int UpKBps;
         [DataMember] public double RatioLimit = 2.0;   // stop seeding at this ratio (0 = never)
         [DataMember] public int SeedMinutes;           // stop seeding after this long (0 = never)
+        [DataMember] public bool SlowMode;             // 1.19: slow mode - the two limits below on top of everything else (Ctrl+L, the status bar, pipe "slow")
+        [DataMember] public int SlowDownKBps = SlowModes.DefaultDown, SlowUpKBps = SlowModes.DefaultUp;
         [DataMember] public bool PauseWhenDone;        // 1.11: pause a torrent as soon as it has finished downloading (no seeding); off by default
         [DataMember] public bool AskOnAdd = true;      // the Add window for links from the browser / double-clicks
         [DataMember] public string WatchFolder;        // .torrent files dropped here are added
@@ -142,7 +144,7 @@ namespace HallowTorrents
         // 1.17 settings files don't have it: false, so the strip shows once when nothing can find a poster.
         [DataMember] public bool PicturesHintDismissed;
 
-        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; Mode = "follow"; MaxActive = 3; RatioLimit = 2.0; AskOnAdd = true; Dht = true; Pex = true; AddPublicTrackers = true; Encryption = "prefer"; VpnSource = "hallow"; GameMode = "pause"; GameKBps = 200; ScanDone = true; BlocklistDays = 7; ApiPort = 8080; ApiBind = "127.0.0.1"; ApiSessionMinutes = 60; Perf = "balanced"; NasMovies = "Movies"; NasShows = "Shows"; MediaServer = "jellyfin"; PicturesOn = true; PicturesServer = true; PicturesLocal = true; ListDensity = "comfortable"; GroupShows = true; }
+        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; Mode = "follow"; MaxActive = 3; RatioLimit = 2.0; AskOnAdd = true; Dht = true; Pex = true; AddPublicTrackers = true; Encryption = "prefer"; VpnSource = "hallow"; GameMode = "pause"; GameKBps = 200; ScanDone = true; BlocklistDays = 7; ApiPort = 8080; ApiBind = "127.0.0.1"; ApiSessionMinutes = 60; Perf = "balanced"; NasMovies = "Movies"; NasShows = "Shows"; MediaServer = "jellyfin"; PicturesOn = true; PicturesServer = true; PicturesLocal = true; ListDensity = "comfortable"; GroupShows = true; SlowDownKBps = SlowModes.DefaultDown; SlowUpKBps = SlowModes.DefaultUp; }
 
         public static TorSettings Load()
         {
@@ -173,6 +175,7 @@ namespace HallowTorrents
             if (MediaServer != "emby" && MediaServer != "plex" && MediaServer != "none") MediaServer = "jellyfin";   // v1.7: 1.6 settings = Jellyfin
             if (Schedule == null) Schedule = new List<ScheduleRule>();
             if (MaxActive < 1) MaxActive = 1; if (MaxActive > 50) MaxActive = 50;
+            SlowModes.Fix(this);   // 1.19: older settings have no slow-mode limits
             if (Encryption != "require") Encryption = "prefer";
             if (VpnSource != "adapter") VpnSource = "hallow";
             if (GameMode != "off" && GameMode != "limit") GameMode = "pause";

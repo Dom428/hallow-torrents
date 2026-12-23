@@ -130,8 +130,8 @@ namespace HallowTorrents
             {
                 var gameLimit = Game != null && S.GameMode == "limit" ? S.GameKBps : 0;
                 var rule = S.ScheduleOn ? Scheduler.Active(S.Schedule, DateTime.Now) : null;
-                Core.LimitDown = Scheduler.Min(S.DownKBps, rule == null ? 0 : rule.DownKBps, gameLimit);
-                Core.LimitUp = Scheduler.Min(S.UpKBps, rule == null ? 0 : rule.UpKBps, gameLimit);
+                Core.LimitDown = Scheduler.Min(S.DownKBps, rule == null ? 0 : rule.DownKBps, gameLimit, SlowModes.Down(S));   // 1.19: + slow mode
+                Core.LimitUp = Scheduler.Min(S.UpKBps, rule == null ? 0 : rule.UpKBps, gameLimit, SlowModes.Up(S));
                 Core.GameHold = Game != null && S.GameMode == "pause";
                 Core.Gaming = Game != null && S.GameMode == "limit";   // v1.5: the light "while gaming" profile
                 Core.Tick().Wait(30000);
@@ -199,6 +199,7 @@ namespace HallowTorrents
             d["vpnRequired"] = true; d["vpnLocked"] = !Core.EngineUp; d["vpnSource"] = S.VpnSource; d["vpnAdapter"] = Vpn.Ok ? Vpn.Adapter : null; d["vpnServer"] = Vpn.Server;
             d["game"] = Game; d["gameMode"] = S.GameMode; d["held"] = Core.Hold;
             d["limitDownKBps"] = Core.LimitDown; d["limitUpKBps"] = Core.LimitUp;
+            d["slowMode"] = S.SlowMode; d["slowDownKBps"] = S.SlowDownKBps; d["slowUpKBps"] = S.SlowUpKBps;   // 1.19
             d["lastCrash"] = Crash.LastTime() == null ? null : Family.Time(Crash.LastTime().Value);
             d["rssFeeds"] = Rss.Data.Feeds.Count; d["rssRules"] = Rss.Data.Rules.Count(r => r.Enabled);
             d["blocklistRanges"] = Core.BlocklistRanges;
@@ -254,10 +255,12 @@ namespace HallowTorrents
                 case "open": return "error this is the headless copy - there is no window (use the web interface or the app)";
                 case "menu": return "ok " + Family.Json(new Dictionary<string, object> { { "app", "Torrents" }, { "items", new List<object> {
                     new Dictionary<string, object> { { "id", "pause-all" }, { "label", "Pause all" } }, new Dictionary<string, object> { { "id", "resume-all" }, { "label", "Resume all" } },
+                    new Dictionary<string, object> { { "id", "slow-mode" }, { "label", S.SlowMode ? "Turn slow mode off" : "Turn slow mode on" } },   // 1.19
                     new Dictionary<string, object> { { "id", "connect-vpn" }, { "label", "Connect Hallow VPN" }, { "enabled", !Core.EngineUp } },
                     new Dictionary<string, object> { { "id", "switch-p2p" }, { "label", "Switch to a P2P server" }, { "enabled", Vpn.NotP2p } } } } });
                 case "invoke":
                     if (arg == "pause-all" || arg == "resume-all") return Command(arg);
+                    if (arg == "slow-mode") { Change(() => S.SlowMode = !S.SlowMode); WriteStatus(); return "ok"; }   // 1.19
                     if (arg == "connect-vpn") { var e = ConnectVpn(); return e == null ? "ok" : "error " + e; }
                     if (arg == "switch-p2p") { var e = SwitchP2p(); return e == null ? "ok" : "error " + e; }
                     return "error unknown item";
@@ -265,10 +268,11 @@ namespace HallowTorrents
             }
             // 1.16: + details <hash>, remove <hash> [--files], add-file <base64>
             var remote = RemoteApi.Pipe(cmd, arg, Core, Game, x => Log("added " + x.Id + (Core.EngineUp ? "" : " (waits for the VPN)")));
-            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file") WriteStatus(); return remote; }
+            if (remote != null) { if (cmd == "pause" || cmd == "resume" || cmd == "remove" || cmd == "add-file" || cmd == "force") WriteStatus(); return remote; }
             var proof = Proof == null ? null : Proof.Pipe(cmd, arg, () => { Core.ClearTrip(); var v = Vpn; Task.Run(() => { try { Core.SetVpn(v).Wait(10000); } catch { } WriteStatus(); }); }); if (proof != null) { WriteStatus(); return proof; }
             if (cmd == "nas-status") return Nas == null ? "error not ready" : "ok " + Family.Json(Nas.Json());
             var auto = VpnAuto.Pipe(cmd, arg, S, Change, Auto, SwitchP2p, Vpn, Watch.Hallow); if (auto != null) { WriteStatus(); return auto; }   // v1.9
+            var slow = SlowModes.Pipe(cmd, arg, S, Change); if (slow != null) { WriteStatus(); return slow; }   // 1.19: slow mode
             if (TorSettings.TestDir != null && cmd == "test-vpn") return "ok " + Family.Json(new Dictionary<string, object> { { "ok", Vpn.Ok }, { "ip", Vpn.Ip == null ? null : Vpn.Ip.ToString() }, { "engine", Core.EngineUp }, { "message", Vpn.Message } });
             return "error unknown command";
         }

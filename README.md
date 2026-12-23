@@ -39,6 +39,15 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## Slow mode, Start now and the keyboard (new in 1.19)
+
+- **Slow mode:** one switch that puts two lower limits on everything (1 MB/s down, 100 KB/s up at first - change them in Settings > Downloads). Click **Slow mode** in the status bar at the bottom, press **Ctrl+L**, or pick it in Hallow Hub's menu. The lowest of your overall limits, the speed schedule, the game limit and slow mode applies. Pipe: `slow [on|off|toggle|status]`; status.json has `slowMode`.
+- **Start now (skip the queue):** a download starts straight away instead of waiting for its turn - on top of "Downloads at once", so it doesn't push another one out. In the details pane, the right-click menu or **Ctrl+Enter**; Pause (or "Back to the queue") ends it. It still waits for your VPN like everything else. The Web API's force start (Radarr / Sonarr) now really does this. Pipe: `force <hash> [on|off]`.
+- **The queue at a glance:** queued downloads say where they are in line ("Queued · 2nd"), the details pane says "2nd in line (3 at once)", and the right-click menu moves a torrent to the top or the bottom of the queue.
+- **The keyboard:** on Transfers, ↑ ↓ / Home / End / Page Up / Page Down pick a torrent, Space pauses or resumes it, Enter opens a show, Ctrl+↑ ↓ / Ctrl+Home / End move it in the queue. Anywhere: Ctrl+O adds a .torrent file, Ctrl+U a magnet link, Ctrl+V the magnet link you copied, Ctrl+F searches, Esc clears the search and filters, Ctrl+1...4 switch tabs, Ctrl+, opens Settings. **F1** (or ? or More > Keyboard shortcuts) lists them all. Typing in a box is never affected.
+- **Empty states:** a new list says "No torrents yet" with Add buttons and the shortcuts; when the filters hide everything it says which (“Nothing in Shows matches "sintel"”) with **Clear filters**.
+- **Big lists:** refreshing the list no longer searches it once per row - thousands of torrents stay quick.
+
 ## Download finished, with its poster (new in 1.18)
 
 When a download finishes you get a proper Windows notification: the poster on the left, the wide banner across the top when there is one, the clean name ("How To Rob A Bank (2026)") and its quality ("1080p · x265 · 5.1"). Click it to open Hallow Torrents. If the poster hasn't been found yet it's looked up first (up to 12 seconds); with no picture source it's still the clean name. It uses Hallow Torrents' own Start menu shortcut (the notification ID is put on it once); without that shortcut, or with notifications off for Hallow Torrents in Windows Settings, the old balloon is shown instead.

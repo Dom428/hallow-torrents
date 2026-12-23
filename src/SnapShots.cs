@@ -175,6 +175,7 @@ namespace HallowTorrents
             Snap.Save(Dialogs.LimitsWindow("Night.Sky.S01E02.720p.WEB", 2000, 100, null), Path.Combine(dir, "dialog-limits.png"), 420, 0);
             Snap.Save(CrashNotice.Make(Path.Combine(dir, "example.txt")), Path.Combine(dir, "crash.png"), 440, 0);
             Snap117(c, w, dir);   // 1.17: the new list at every density
+            Snap119(c, w, dir);   // 1.19: slow mode, start now, the place in line, the empty states, F1
             DropPictures(c, picDir);
         }
     }

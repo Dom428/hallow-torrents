@@ -21,7 +21,7 @@ namespace HallowTorrents
         readonly ObservableCollection<LItem> items = new ObservableCollection<LItem>();
         readonly Dictionary<string, LItem> itemById = new Dictionary<string, LItem>();
         string kindFilter = "All", search = "";
-        TextBlock countText, emptyText;
+        TextBlock countText; FrameworkElement headRow; Dictionary<string, int> waiting;   // 1.19: the empty state is in Keys119.cs; waiting = each queued download's place in line
         bool picsHooked;
         // copying a name: the real clipboard only in the app itself (tests and --snap swap it)
         public static Action<string> CopyText = s => { if (!Snap.On) try { Clipboard.SetText(s); } catch { } };
@@ -89,7 +89,7 @@ namespace HallowTorrents
             for (int i = 0; i < names.Length; i++) { var t = new TextBlock { Text = names[i].ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.R("Muted"), Margin = new Thickness(8, 4, 8, 4), HorizontalAlignment = i >= rightFrom ? HorizontalAlignment.Right : HorizontalAlignment.Left }; Grid.SetColumn(t, i); head.Children.Add(t); }
             var listBox = new DockPanel();
             var strip = PicStripMake(); DockPanel.SetDock(strip, Dock.Top); listBox.Children.Add(strip);   // 1.17.1: "Posters need a source."
-            DockPanel.SetDock(head, Dock.Top); listBox.Children.Add(head);
+            DockPanel.SetDock(head, Dock.Top); listBox.Children.Add(head); headRow = head;
             listPanel = new ListBox { ItemsSource = items, Background = Brushes.Transparent, Foreground = Ui.R("Text"), BorderThickness = new Thickness(0), Padding = new Thickness(0, 0, 0, 4), Focusable = false };
             ScrollViewer.SetHorizontalScrollBarVisibility(listPanel, ScrollBarVisibility.Disabled);
             ScrollViewer.SetCanContentScroll(listPanel, true);
@@ -102,9 +102,9 @@ namespace HallowTorrents
             cs.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
             listPanel.ItemContainerStyle = cs;
             listPanel.ItemTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(RowHost)) };
-            emptyText = new TextBlock { Foreground = Ui.R("Muted"), Margin = new Thickness(16, 18, 16, 18), Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
-            DockPanel.SetDock(emptyText, Dock.Top); listBox.Children.Add(emptyText);
-            listBox.Children.Add(listPanel);
+            // 1.19: the list and its empty state ("No torrents yet" with the Add buttons, or "Nothing ... matches" with Clear filters) share the space
+            var area = new Grid(); area.Children.Add(listPanel); area.Children.Add(EmptyBoxMake());
+            listBox.Children.Add(area);
             dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10) });
             BuildDetails();
             return dp;
@@ -117,7 +117,7 @@ namespace HallowTorrents
             var right = new StackPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(right, Dock.Right);
             countText = Ui.Muted("", 11.5); countText.VerticalAlignment = VerticalAlignment.Center; countText.Margin = new Thickness(0, 0, 8, 0); right.Children.Add(countText);
             var sg = new Grid { Width = 160, VerticalAlignment = VerticalAlignment.Center };
-            var sf = Ui.Field(search); sf.ToolTip = "Search titles and names";
+            var sf = Ui.Field(search); sf.ToolTip = "Search titles and names (Ctrl+F; Esc clears it)"; listSearch = sf;
             var ph = Ui.Muted("Search", 12); ph.IsHitTestVisible = false; ph.Margin = new Thickness(12, 0, 0, 0); ph.VerticalAlignment = VerticalAlignment.Center; ph.Visibility = string.IsNullOrEmpty(search) ? Visibility.Visible : Visibility.Collapsed;
             sf.TextChanged += (s, e) => { search = sf.Text; ph.Visibility = string.IsNullOrEmpty(sf.Text) ? Visibility.Visible : Visibility.Collapsed; RefreshTransfers(); };
             sg.Children.Add(sf); sg.Children.Add(ph); right.Children.Add(sg);
@@ -167,37 +167,19 @@ namespace HallowTorrents
         {
             Banners(); PicStripUpdate();
             var everything = c.Views(false);
+            waiting = QueueLine.Waiting(everything);   // 1.19: "Queued · 2nd"
             var want = ListModel.Arrange(everything, null, kindFilter, filter, search, c.S.GroupShows, c.S.UngroupedShows, c.S.OpenShows);
             Sync(want);
             int torrents = want.Sum(x => x.IsGroup ? (x.Open ? 0 : x.Count) : 1);
             bool filtered = kindFilter != "All" || filter != "All" || !string.IsNullOrWhiteSpace(search);
             if (countText != null) { var n = everything.Count; countText.Text = !filtered ? n + (n == 1 ? " torrent" : " torrents") : torrents + " of " + n; }
-            if (emptyText != null)
-            {
-                emptyText.Text = everything.Count == 0 ? "No torrents yet. Add a .torrent file or a magnet link - or drop one here." : "Nothing here.";
-                emptyText.Visibility = want.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            }
+            UpdateEmpty(everything.Count, want.Count == 0);   // 1.19 (Keys119.cs)
+            if (headRow != null) headRow.Visibility = everything.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (details != null) details.Visibility = c.S.ListExpanded || everything.Count == 0 ? Visibility.Collapsed : Visibility.Visible;   // nothing to show details of
             UpdateLive();
         }
-        // the shown list follows the new one: rows that stay keep their object (and their drawn row), moved, not rebuilt
-        void Sync(List<LItem> want)
-        {
-            var keep = new HashSet<string>(want.Select(x => x.Id + (x.IsGroup ? "|g" : "")));
-            for (int i = items.Count - 1; i >= 0; i--) if (!keep.Contains(items[i].Id + (items[i].IsGroup ? "|g" : ""))) { itemById.Remove(items[i].Id); items.RemoveAt(i); }
-            for (int i = 0; i < want.Count; i++)
-            {
-                var w = want[i]; LItem have;
-                if (itemById.TryGetValue(w.Id, out have) && have.IsGroup == w.IsGroup)
-                {
-                    have.V = w.V; have.R = w.R; have.Child = w.Child; have.Open = w.Open; have.GroupKey = w.GroupKey; have.Members = w.Members;
-                    int j = items.IndexOf(have);
-                    if (j != i) items.Move(j, i);
-                    have.Touch();
-                }
-                else { itemById[w.Id] = w; items.Insert(i, w); }
-            }
-            while (items.Count > want.Count) { itemById.Remove(items[items.Count - 1].Id); items.RemoveAt(items.Count - 1); }
-        }
+        // the shown list follows the new one (1.19: Keys119.cs SyncList - quick with thousands of rows)
+        void Sync(List<LItem> want) { SyncList(items, itemById, want); }
         public void Select(string id)
         {
             var old = selected; selected = id; LItem a;
@@ -251,7 +233,16 @@ namespace HallowTorrents
                 else if (c.S.UngroupedShows.Contains(show)) m.Items.Add(mi("Group this show again", "layer-group", () => Ungroup(show, false)));
                 else if (it.Child) m.Items.Add(mi("Don't group this show", "layer-group", () => Ungroup(show, true)));
             }
-            if (!it.IsGroup && it.V != null) { m.Items.Add(new Separator()); var v = it.V; m.Items.Add(mi("Remove...", "trash-can", () => AskRemove(v, false))); }
+            if (!it.IsGroup && it.V != null)
+            {
+                // 1.19: pause / resume, start now, the queue's ends - then Remove
+                var v = it.V; m.Items.Add(new Separator());
+                var pr = mi(v.Paused ? "Resume" : "Pause", v.Paused ? "play" : "pause", () => { if (!c.SnapMode) { if (v.Paused) c.Core.Resume(v.Id); else c.Core.Pause(v.Id); } Refresh(); BuildDetails(); }); pr.InputGestureText = "Space"; m.Items.Add(pr);
+                if (!v.Complete) { var fs = mi(v.Forced ? "Back to the queue" : "Start now (skip the queue)", "play", () => SetForced(v, !v.Forced)); fs.InputGestureText = "Ctrl+Enter"; m.Items.Add(fs); }
+                var top = mi("Move to the top of the queue", "arrow-up", () => MoveIt(v, int.MinValue)); top.InputGestureText = "Ctrl+Home"; m.Items.Add(top);
+                var bot = mi("Move to the bottom", "arrow-down", () => MoveIt(v, int.MaxValue)); bot.InputGestureText = "Ctrl+End"; m.Items.Add(bot);
+                m.Items.Add(new Separator()); var rm = mi("Remove...", "trash-can", () => AskRemove(v, false)); rm.InputGestureText = "Delete"; m.Items.Add(rm);
+            }
             return m;
         }
         void AskPicture(LItem it)
@@ -351,13 +342,13 @@ namespace HallowTorrents
                 };
                 MouseEnter += (s, e) => Paint(true);
                 MouseLeave += (s, e) => Paint(false);
-                MouseLeftButtonUp += (s, e) => { if (it == null) return; if (it.IsGroup) o.ToggleShow(it.GroupKey); else o.Select(it.Id); };
+                MouseLeftButtonUp += (s, e) => { if (it == null) return; if (it.IsGroup) { o.selected = it.Id; o.ToggleShow(it.GroupKey); } else o.Select(it.Id); };
                 MouseRightButtonUp += (s, e) => { if (it == null) return; if (!it.IsGroup) o.Select(it.Id); var m = o.RowMenu(it); m.PlacementTarget = this; m.IsOpen = true; e.Handled = true; };
             }
             void Paint(bool hover)
             {
                 if (it == null) return;
-                Background = !it.IsGroup && it.Id == o.selected ? Ui.R("RowSel") : hover ? Ui.R("RowHover") : it.Child ? Ui.R("RowChild") : Brushes.Transparent;
+                Background = it.Id == o.selected ? Ui.R("RowSel") : hover ? Ui.R("RowHover") : it.Child ? Ui.R("RowChild") : Brushes.Transparent;
             }
             static Border Chip(string text, string fg, string bg)
             {
@@ -396,6 +387,7 @@ namespace HallowTorrents
                 if (!g0) foreach (var ch in r.Chips.Take(compact ? 2 : 4)) chips.Children.Add(Chip(ch, "TextSoft", "PanelHi"));
                 bool warn = g0 ? it.Flagged : it.V.Flagged || it.V.Scan == "threats";
                 if (warn) chips.Children.Add(Chip("Check before opening", "Amber", "AmberBg"));
+                if (!g0 && it.V.Forced && !compact) chips.Children.Add(Chip("Skips the queue", "TextSoft", "PanelHi"));   // 1.19: started now
                 sub.Text = g0 ? it.CountText : "";
                 sub.Visibility = g0 && !compact ? Visibility.Visible : Visibility.Collapsed;
                 if (g0 && compact) chips.Children.Add(new TextBlock { Text = it.CountText, FontSize = 11, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center });
@@ -407,7 +399,7 @@ namespace HallowTorrents
                 pct.Text = prog.ToString("0.0") + "%"; fill.Width = Math.Max(0, Math.Min(1, prog / 100)) * (compact ? 96 : 64);
                 fill.Background = complete ? Ui.R("Green") : paused || st.StartsWith("Waiting") || st.StartsWith("Paused") ? Ui.R("Faint") : Ui.R("AccentBrush");
                 fill.Visibility = prog > 0 ? Visibility.Visible : Visibility.Collapsed;
-                state.Text = st;
+                state.Text = g0 || it.V.Error != null ? st : QueueLine.State(it.V, o.waiting);   // 1.19: "Queued · 2nd"
                 state.Foreground = st == "Waiting for VPN" || st == "Error" ? Ui.R("Red") : st == "Seeding" || st.StartsWith("Done") ? Ui.R("Green") : st.StartsWith("Paused") ? Ui.R("Muted") : Ui.R("Text");
                 long dr = g0 ? it.DownRate : it.V.DownRate, ur = g0 ? it.UpRate : it.V.UpRate;
                 if (compact) { down.Text = Fmt.Rate(dr); up.Text = Fmt.Rate(ur); }
