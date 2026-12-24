@@ -26,7 +26,7 @@ namespace HallowTorrents
             var wp = new WrapPanel { Margin = new Thickness(0, 2, 0, 6) };
             foreach (var o in options)
             {
-                var id = o[0]; var t = new ToggleButton { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 6, 4) };
+                var id = o[0]; var t = new SwitchToggle { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 6, 4) };
                 t.Click += (s, e) => { foreach (ToggleButton x in wp.Children) x.IsChecked = x == t; pick(id); };
                 wp.Children.Add(t);
             }
@@ -84,7 +84,7 @@ namespace HallowTorrents
             var adWrap = new WrapPanel();
             foreach (var a in ads.OrderByDescending(x => x.VpnLike).ThenBy(x => x.Name))
             {
-                var aa = a; var t = new ToggleButton { Content = a.Name + (a.VpnLike ? "" : " (not a VPN?)") + (a.Up && a.IPv4.Count > 0 ? " - " + a.IPv4[0] : a.Up ? "" : " - off"), Style = Ui.S("Chip"), IsChecked = a.Id == S.VpnAdapter, Margin = new Thickness(0, 0, 6, 4), ToolTip = a.Description };
+                var aa = a; var t = new SwitchToggle { Content = a.Name + (a.VpnLike ? "" : " (not a VPN?)") + (a.Up && a.IPv4.Count > 0 ? " - " + a.IPv4[0] : a.Up ? "" : " - off"), Style = Ui.S("Chip"), IsChecked = a.Id == S.VpnAdapter, Margin = new Thickness(0, 0, 6, 4), ToolTip = a.Description };
                 t.Click += (s, e) => { foreach (ToggleButton x in adWrap.Children) x.IsChecked = x == t; S.VpnAdapter = aa.Id; Saved(); if (!aa.VpnLike) Say(aa.Name + " doesn't look like a VPN - torrents would go out through it. Pick your VPN's adapter."); };
                 adWrap.Children.Add(t);
             }

@@ -72,11 +72,11 @@ namespace HallowTorrents
             foreach (var id0 in TabPages)
             {
                 var id = id0; var p = Pages.First(x => x[0] == id);
-                var b = new ToggleButton { Style = Ui.S("Tab"), Content = p[1].ToUpperInvariant() };
+                var b = new SwitchToggle { Style = Ui.S("Tab"), Content = p[1].ToUpperInvariant() };
                 b.Click += (s, e) => Show(id);
                 tabs.Children.Add(b); nav[id] = b;
             }
-            extraTab = new ToggleButton { Style = Ui.S("Tab"), Visibility = Visibility.Collapsed, IsChecked = true };
+            extraTab = new SwitchToggle { Style = Ui.S("Tab"), Visibility = Visibility.Collapsed, IsChecked = true };
             extraTab.Click += (s, e) => Show(page); tabs.Children.Add(extraTab);
             top.Children.Add(tabs);
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 14, 0) }; Grid.SetColumn(right, 2);
@@ -86,7 +86,7 @@ namespace HallowTorrents
             var more = Ui.Ghost("More", null, "More: Radarr / Sonarr, Media server / NAS, Speed & leaks"); more.Tag = "icon"; more.Padding = new Thickness(10, 9, 10, 9); more.Margin = new Thickness(0, 0, 2, 0);
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
-            gearBtn = new ToggleButton { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", ToolTip = "Settings", Padding = new Thickness(10, 9, 10, 9) };
+            gearBtn = new SwitchToggle { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", ToolTip = "Settings", Padding = new Thickness(10, 9, 10, 9) };
             gearBtn.Click += (s, e) => Show(page == "settings" ? "transfers" : "settings");
             right.Children.Add(gearBtn);
             top.Children.Add(right);
@@ -219,7 +219,7 @@ namespace HallowTorrents
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, -10, 0) }; DockPanel.SetDock(tabs, Dock.Right);   // 1.14: text tabs, the open one underlined
             foreach (var t in new[] { new[] { "general", "General" }, new[] { "files", "Files" }, new[] { "trackers", "Trackers" }, new[] { "safety", "Safety & library" } })
             {
-                var id = t[0]; var tb = new ToggleButton { Content = t[1], Style = Ui.S("Tab"), IsChecked = detailTab == id, Height = 40, FontSize = 12, Padding = new Thickness(10, 0, 10, 0) };
+                var id = t[0]; var tb = new SwitchToggle { Content = t[1], Style = Ui.S("Tab"), IsChecked = detailTab == id, Height = 40, FontSize = 12, Padding = new Thickness(10, 0, 10, 0) };
                 tb.Click += (s, e) => { detailTab = id; BuildDetails(); }; tabs.Children.Add(tb);
             }
             top.Children.Add(tabs);
@@ -252,7 +252,7 @@ namespace HallowTorrents
             kv(r, "Info hash", v.Hash); kv(r, "Queue", QueueLine.Detail(v, waiting, c.S.MaxActive));   // 1.19: its place in line
             kv(r, "Own limits", v.DownKBps == 0 && v.UpKBps == 0 ? "none" : "↓ " + (v.DownKBps > 0 ? v.DownKBps + " KB/s" : "-") + "  ↑ " + (v.UpKBps > 0 ? v.UpKBps + " KB/s" : "-"));
             var catRow = new WrapPanel(); catRow.Children.Add(new TextBlock { Text = "Category", Width = 100, Foreground = Ui.R("Muted"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
-            foreach (var cc in c.S.Categories) { var n = cc.Name; var t = new ToggleButton { Content = n, Style = Ui.S("Chip"), IsChecked = n == v.Category, Margin = new Thickness(0, 0, 4, 2), Padding = new Thickness(8, 1, 8, 2), FontSize = 11 }; t.Click += (s, e) => { if (!c.SnapMode) c.Core.SetCategory(v.Id, n); BuildDetails(); }; catRow.Children.Add(t); }
+            foreach (var cc in c.S.Categories) { var n = cc.Name; var t = new SwitchToggle { Content = n, Style = Ui.S("Chip"), IsChecked = n == v.Category, Margin = new Thickness(0, 0, 4, 2), Padding = new Thickness(8, 1, 8, 2), FontSize = 11 }; t.Click += (s, e) => { if (!c.SnapMode) c.Core.SetCategory(v.Id, n); BuildDetails(); }; catRow.Children.Add(t); }
             r.Children.Add(catRow);
             sp.Children.Add(grid);
             var sw = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
@@ -291,7 +291,7 @@ namespace HallowTorrents
                 var ff = f; var ren = Small("Rename", () => AskRenameFile(v, ff)); ren.Margin = new Thickness(6, 0, 0, 0);
                 for (int p = 0; p < 4; p++)
                 {
-                    var pp = p; var fi = f.Index; var t = new ToggleButton { Content = names[p], Style = Ui.S("Chip"), IsChecked = f.Prio == p, Margin = new Thickness(3, 0, 0, 0), Padding = new Thickness(7, 1, 7, 1), FontSize = 11 };
+                    var pp = p; var fi = f.Index; var t = new SwitchToggle { Content = names[p], Style = Ui.S("Chip"), IsChecked = f.Prio == p, Margin = new Thickness(3, 0, 0, 0), Padding = new Thickness(7, 1, 7, 1), FontSize = 11 };
                     t.Click += (s, e) => Do(() => c.Core.SetFilePrio(v.Id, fi, pp)); pr.Children.Add(t);
                 }
                 pr.Children.Add(ren);

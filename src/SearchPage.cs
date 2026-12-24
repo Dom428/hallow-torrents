@@ -84,7 +84,7 @@ namespace HallowTorrents
             var wp = new WrapPanel();
             foreach (var o in options)
             {
-                var id = o[0]; var t = new ToggleButton { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 1, 8, 2), FontSize = 11.5 };
+                var id = o[0]; var t = new SwitchToggle { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 1, 8, 2), FontSize = 11.5 };
                 t.Click += (s, e) => { foreach (ToggleButton x in wp.Children) x.IsChecked = x == t; pick(id); };
                 wp.Children.Add(t);
             }
@@ -297,7 +297,7 @@ namespace HallowTorrents
                         var feeds = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                         foreach (var f in xx.Feeds)
                         {
-                            var ff = f; var cb = new CheckBox { Style = Ui.S("Tick"), IsChecked = ff.Enabled, Margin = new Thickness(0, 0, 14, 2), Content = new TextBlock { Text = ff.Name + (ff.Ok + ff.Fail > 0 ? "  " + (ff.Reliability * 100).ToString("0") + "%" : "") + (ff.Caps ? (ff.TvSearch ? " \u00B7 TV" : "") + (ff.MovieSearch ? " \u00B7 movies" : "") : ""), FontSize = 11.5 } };
+                            var ff = f; var cb = new SwitchBox { Style = Ui.S("Tick"), IsChecked = ff.Enabled, Margin = new Thickness(0, 0, 14, 2), Content = new TextBlock { Text = ff.Name + (ff.Ok + ff.Fail > 0 ? "  " + (ff.Reliability * 100).ToString("0") + "%" : "") + (ff.Caps ? (ff.TvSearch ? " \u00B7 TV" : "") + (ff.MovieSearch ? " \u00B7 movies" : "") : ""), FontSize = 11.5 } };
                             cb.Click += (s, e) => { ff.Enabled = cb.IsChecked == true; se.Save(); if (changed != null) changed(); };
                             feeds.Children.Add(cb);
                         }

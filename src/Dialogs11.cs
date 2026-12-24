@@ -26,7 +26,7 @@ namespace HallowTorrents
             var wp = new WrapPanel();
             foreach (var o in options)
             {
-                var id = o[0]; var t = new ToggleButton { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 6, 4) };
+                var id = o[0]; var t = new SwitchToggle { Content = o[1], Style = Ui.S("Chip"), IsChecked = id == current, Margin = new Thickness(0, 0, 6, 4) };
                 t.Click += (s, e) => { foreach (ToggleButton x in wp.Children) x.IsChecked = x == t; pick(id); };
                 wp.Children.Add(t);
             }
@@ -167,7 +167,7 @@ namespace HallowTorrents
             {
                 Cap(sp, "Feeds (none ticked = every feed)");
                 var fw = new WrapPanel();
-                foreach (var f in feeds) { var ff = f; var cb = new CheckBox { Style = Ui.S("Tick"), Content = ff.Label, IsChecked = r.Feeds != null && r.Feeds.Contains(ff.Id), Margin = new Thickness(0, 0, 14, 4) }; cb.Click += (s, e) => { if (r.Feeds == null) r.Feeds = new List<string>(); if (cb.IsChecked == true) { if (!r.Feeds.Contains(ff.Id)) r.Feeds.Add(ff.Id); } else r.Feeds.Remove(ff.Id); }; fw.Children.Add(cb); }
+                foreach (var f in feeds) { var ff = f; var cb = new SwitchBox { Style = Ui.S("Tick"), Content = ff.Label, IsChecked = r.Feeds != null && r.Feeds.Contains(ff.Id), Margin = new Thickness(0, 0, 14, 4) }; cb.Click += (s, e) => { if (r.Feeds == null) r.Feeds = new List<string>(); if (cb.IsChecked == true) { if (!r.Feeds.Contains(ff.Id)) r.Feeds.Add(ff.Id); } else r.Feeds.Remove(ff.Id); }; fw.Children.Add(cb); }
                 sp.Children.Add(fw);
             }
             Cap(sp, "Quality");

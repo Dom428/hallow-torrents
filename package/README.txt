@@ -28,6 +28,10 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.21
+- Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
+  setting or opens the page, just like a click.
+
 WHAT'S NEW IN 1.20
 - Making a torrent: the progress bar only moves forward.
 - Slow mode can be switched from your phone (Hallow Remote 1.45).

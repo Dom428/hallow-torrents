@@ -18,7 +18,7 @@ $coreRefs = "$fw\System.Runtime.Serialization.dll", "$fw\System.Core.dll", "$fw\
     "$fw\Microsoft.VisualBasic.dll"   # only for FileSystem.DeleteFile(..., SendToRecycleBin) - files are never deleted permanently
 $refs = @("$fw\System.Runtime.WindowsRuntime.dll", "$fw\System.Runtime.InteropServices.WindowsRuntime.dll",   # 1.18: Windows notifications (Toasts118.cs)
     "$env:WINDIR\System32\WinMetadata\Windows.Foundation.winmd", "$env:WINDIR\System32\WinMetadata\Windows.UI.winmd", "$env:WINDIR\System32\WinMetadata\Windows.Data.winmd",
-    "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll") + $coreRefs
+    "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$wpf\UIAutomationProvider.dll", "$wpf\UIAutomationTypes.dll", "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll") + $coreRefs
 $libRefs = Get-ChildItem $lib -Filter *.dll | ForEach-Object FullName
 $refs += $libRefs
 # the web interface (served at /ui/ - WebUi.cs) is embedded in both exes
@@ -28,7 +28,7 @@ $files = Get-ChildItem $src -Filter *.cs | ForEach-Object FullName
 & "$fw\csc.exe" @($common + @('/target:winexe', "/out:$out") + $files)
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 # headless: every source file that doesn't need a window (the list below is the window side), plus headless\Program.cs
-$windowFiles = 'App.cs', 'ApiPage.cs', 'Accent.cs', 'Dialogs.cs', 'Dialogs11.cs', 'Icons.cs', 'Icons.g.cs', 'MainWindow.cs', 'MainWindow11.cs', 'RemoveAllUi112.cs', 'MainWindow15.cs', 'MainWindow16.cs', 'DeleteKey1161.cs', 'Mode.cs', 'SearchPage.cs', 'SettingsPage.cs', 'Snap.cs', 'SnapShots.cs', 'Ui.cs', 'Updater.cs', 'Pictures117Ui.cs', 'List117.cs', 'Pictures117Settings.cs', 'SnapShots117.cs', 'List1171.cs', 'Toasts118.cs', 'FinishToast118.cs', 'Keys119.cs', 'SnapShots119.cs'
+$windowFiles = 'App.cs', 'ApiPage.cs', 'Accent.cs', 'Dialogs.cs', 'Dialogs11.cs', 'Icons.cs', 'Icons.g.cs', 'MainWindow.cs', 'MainWindow11.cs', 'RemoveAllUi112.cs', 'MainWindow15.cs', 'MainWindow16.cs', 'DeleteKey1161.cs', 'Mode.cs', 'SearchPage.cs', 'SettingsPage.cs', 'Snap.cs', 'SnapShots.cs', 'Ui.cs', 'Updater.cs', 'Pictures117Ui.cs', 'List117.cs', 'Pictures117Settings.cs', 'SnapShots117.cs', 'List1171.cs', 'Toasts118.cs', 'FinishToast118.cs', 'Keys119.cs', 'SnapShots119.cs', 'Switches.cs'
 $hFiles = @(Get-ChildItem $src -Filter *.cs | Where-Object { $windowFiles -notcontains $_.Name } | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'headless\Program.cs')
 & "$fw\csc.exe" @(@('/nologo', '/optimize+', '/nowarn:1685', '/target:winexe', "/out:$outH", "/win32icon:$src\hallow.ico") + $web + (($coreRefs + $libRefs) | ForEach-Object { "/reference:$_" }) + $hFiles)
 if ($LASTEXITCODE -ne 0) { throw "Headless build failed" }

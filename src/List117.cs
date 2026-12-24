@@ -134,14 +134,14 @@ namespace HallowTorrents
             var kinds = new List<ToggleButton>(); var states = new List<ToggleButton>();
             foreach (var k in ListModel.Kinds)
             {
-                var kk = k; var t = new ToggleButton { Content = k, Style = Ui.S("Pill"), IsChecked = k == kindFilter, Margin = new Thickness(0, 0, 4, 0) };
+                var kk = k; var t = new SwitchToggle { Content = k, Style = Ui.S("Pill"), IsChecked = k == kindFilter, Margin = new Thickness(0, 0, 4, 0) };
                 t.Click += (s, e) => { kindFilter = kk; foreach (var o in kinds) o.IsChecked = (string)o.Content == kk; RefreshTransfers(); };
                 kinds.Add(t); left.Children.Add(t);
             }
             left.Children.Add(new Border { Width = 1, Height = 18, Background = Ui.R("Line"), Margin = new Thickness(8, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
             foreach (var f in new[] { "Downloading", "Seeding", "Paused", "Done", "Flagged" })
             {
-                var ff = f; var t = new ToggleButton { Content = f, Style = Ui.S("Pill"), IsChecked = f == filter, Margin = new Thickness(0, 0, 4, 0) };
+                var ff = f; var t = new SwitchToggle { Content = f, Style = Ui.S("Pill"), IsChecked = f == filter, Margin = new Thickness(0, 0, 4, 0) };
                 t.Click += (s, e) => { filter = filter == ff ? "All" : ff; foreach (var o in states) o.IsChecked = (string)o.Content == filter; RefreshTransfers(); };
                 states.Add(t); left.Children.Add(t);
             }

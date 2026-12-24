@@ -82,7 +82,7 @@ namespace HallowTorrents
                     var f = files[i]; var flagged = flags.Any(x => x[0] == f.Path);
                     var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
                     var sz = Ui.Num(Fmt.Bytes(f.Length), 11.5, Ui.R("Muted")); DockPanel.SetDock(sz, Dock.Right); row.Children.Add(sz);
-                    var cb = new CheckBox { Style = Ui.S("Tick"), IsChecked = !flagged, Margin = new Thickness(0, 3, 0, 3), Content = new TextBlock { Text = f.Path, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = flagged ? Ui.R("Amber") : Ui.R("Text") } };
+                    var cb = new SwitchBox { Style = Ui.S("Tick"), IsChecked = !flagged, Margin = new Thickness(0, 3, 0, 3), Content = new TextBlock { Text = f.Path, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = flagged ? Ui.R("Amber") : Ui.R("Text") } };
                     boxes.Add(cb); row.Children.Add(cb); list.Children.Add(row);
                 }
                 var scroll = new ScrollViewer { Content = list, MaxHeight = 230, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -96,7 +96,7 @@ namespace HallowTorrents
             var chips = new WrapPanel();
             foreach (var cc in c.S.Categories)
             {
-                var n = cc.Name; var t = new ToggleButton { Content = n, Style = Ui.S("Chip"), IsChecked = n == cat, Margin = new Thickness(0, 0, 6, 4) };
+                var n = cc.Name; var t = new SwitchToggle { Content = n, Style = Ui.S("Chip"), IsChecked = n == cat, Margin = new Thickness(0, 0, 6, 4) };
                 t.Click += (s, e) => { cat = n; foreach (ToggleButton o in chips.Children) o.IsChecked = (string)o.Content == n; folder.Text = FolderFor(c, n); };
                 chips.Children.Add(t);
             }
