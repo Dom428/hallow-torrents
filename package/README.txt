@@ -28,6 +28,10 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.20
+- Making a torrent: the progress bar only moves forward.
+- Slow mode can be switched from your phone (Hallow Remote 1.45).
+
 WHAT'S NEW IN 1.19 - SLOW MODE, START NOW AND THE KEYBOARD
 - Slow mode: one click in the status bar (or Ctrl+L) limits everything to 1 MB/s down and 100 KB/s up.
   Change the two limits in Settings > Downloads.

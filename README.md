@@ -39,6 +39,11 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## New in 1.20
+
+- Making a torrent: the progress bar only moves forward (it could jump back a step near the end; the .torrent files were always right).
+- Hallow Remote 1.45 and its phone app can switch slow mode.
+
 ## Slow mode, Start now and the keyboard (new in 1.19)
 
 - **Slow mode:** one switch that puts two lower limits on everything (1 MB/s down, 100 KB/s up at first - change them in Settings > Downloads). Click **Slow mode** in the status bar at the bottom, press **Ctrl+L**, or pick it in Hallow Hub's menu. The lowest of your overall limits, the speed schedule, the game limit and slow mode applies. Pipe: `slow [on|off|toggle|status]`; status.json has `slowMode`.
