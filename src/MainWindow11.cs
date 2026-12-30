@@ -86,6 +86,7 @@ namespace HallowTorrents
         FrameworkElement RssPage()
         {
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
+            page.Children.Add(PageTitle("rss"));   // 1.22: the bar shows icons only, so the page says its name
             rssLock = Dialogs.Banner("lock", "Amber", "AmberBg", "RSS waits for your VPN: feeds are only ever fetched over it, so nothing is checked while it's off.", null);
             rssLock.Margin = new Thickness(0, 0, 0, 10); page.Children.Add(rssLock);
             var fs = Section(page, "Feeds", "Checked every few minutes, over the VPN only. The rules below pick from the torrents (.torrent links or magnet links) in them.");
@@ -202,7 +203,7 @@ namespace HallowTorrents
         FrameworkElement StatsPage()
         {
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
-            page.Children.Add(Ui.T("Statistics", 20, true)); ((FrameworkElement)page.Children[0]).Margin = new Thickness(0, 0, 0, 12);
+            page.Children.Add(PageTitle("stats"));
             statsBox = new WrapPanel(); statTiles.Clear();
             foreach (var t in new[] { new[] { "down", "Downloaded", "arrow-down" }, new[] { "up", "Uploaded", "arrow-up" }, new[] { "ratio", "Ratio", "scale-balanced" }, new[] { "seed", "Time seeding", "clock" }, new[] { "vpn", "Waited for the VPN", "lock" }, new[] { "blocked", "Peers blocked", "ban" } })
             {

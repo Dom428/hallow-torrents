@@ -52,10 +52,9 @@ namespace HallowTorrents
 
         FrameworkElement SettingsPage()
         {
-            var page = new StackPanel { Margin = new Thickness(32, 22, 32, 28), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+            var page = new StackPanel { Margin = new Thickness(24, 20, 24, 28), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
             var S = c.S;
-            var head = Icons.WithText("gear", "Settings", 16, Ui.R("AccentBrush")); ((TextBlock)((StackPanel)head).Children[1]).FontSize = 20; ((TextBlock)((StackPanel)head).Children[1]).FontWeight = FontWeights.SemiBold;
-            head.Margin = new Thickness(4, 0, 0, 14); page.Children.Add(head);   // 1.14: the page's title (the gear in the top bar opens it)
+            var head = Ui.T("Settings", 20, true); head.Margin = new Thickness(4, 0, 0, 14); page.Children.Add(head);   // the page's title
 
             // ---- VPN
             var v = Section(page, "VPN - always required", "Hallow Torrents never runs without a VPN, and there is no switch to change that. Every connection - peers, trackers, DHT, even the tracker name lookups - is bound to your VPN's address, so nothing can leave through your normal connection. If the VPN drops or changes, torrents stop within a second and start again once it's back.");

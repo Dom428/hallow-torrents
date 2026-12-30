@@ -43,7 +43,7 @@ namespace HallowTorrents
         {
             Func<string, System.Drawing.Color> c = System.Drawing.ColorTranslator.FromHtml;
             return light ? new TrayColors { Back = c(Mode.LightPanel), Hover = c(Mode.LightPanel2), Line = c(Mode.LightLine), Fore = c(Mode.LightText) }
-                         : new TrayColors { Back = c("#1C1726"), Hover = c("#3A3248"), Line = c("#3A3248"), Fore = c("#ECE8F4") };
+                         : new TrayColors { Back = c("#16191D"), Hover = c("#292E35"), Line = c("#292E35"), Fore = c("#ECEEF1") };
         }
         public override System.Drawing.Color ToolStripDropDownBackground { get { return Back; } }
         public override System.Drawing.Color ImageMarginGradientBegin { get { return Back; } }
@@ -129,22 +129,22 @@ namespace HallowTorrents
             string a; try { a = ToHex(Hex(accent)); } catch { a = Accent.Default; }
             return Ratio(a, FillText(a)) >= 4.5 ? a : Darken(a, 4.5, "#FFFFFF");
         }
-        // the accent for TEXT and thin lines on the light surfaces (4.5:1 on the darkest one, #EEEAF5): the default orange becomes about #B3540E
+        // the accent for TEXT and thin lines on the light surfaces (4.5:1 on the darkest one, #EBEDF1): the default orange becomes about #B3540E
         public static string TextAccent(string accent) { return Darken(accent, 4.5, LightPanel2); }
         public static readonly string LilacText = Darken(LightLilac, 4.5, LightPanel2);
 
         // ---- the light palette (the family spec)
-        public const string LightBg = "#F6F4FA", LightPanel = "#FFFFFF", LightPanel2 = "#EEEAF5", LightLine = "#DAD3E6", LightText = "#1E1A26",
-            LightMuted = "#6B6478", LightLilac = "#7A5CC0", LightGreen = "#1E8E4F", LightAmber = "#A66A00", LightRed = "#C2333F",
-            LightNav = "#3A3448", LightHoverLine = "#B9AED0", LightGreenText = "#1B7A44", LightAmberText = "#8F5B00";
+        public const string LightBg = "#F5F6F8", LightPanel = "#FFFFFF", LightPanel2 = "#EBEDF1", LightLine = "#D9DDE3", LightText = "#16181C",
+            LightMuted = "#5F6570", LightLilac = "#4A505A", LightGreen = "#1E8E4F", LightAmber = "#A66A00", LightRed = "#C2333F",
+            LightNav = "#363B44", LightHoverLine = "#B4BAC4", LightGreenText = "#1B7A44", LightAmberText = "#8F5B00";
 
         // Theme.xaml (dark) value -> light value. Status colours are used as small text here, so the TEXT values are used.
         public static string[,] Map { get { return new string[,] {
-            { "#33E05A64", "#1FC2333F" }, { "#2EF0BE5A", "#1FA66A00" }, { "#266ED28C", "#1F1E8E4F" }, { "#2EA98BE0", "#1F7A5CC0" }, { "#1FA98BE0", "#147A5CC0" },
-            { "#14101B", LightBg }, { "#110E17", LightPanel }, { "#1C1726", LightPanel }, { "#221C2E", LightPanel2 }, { "#120E18", LightPanel },
-            { "#3A3248", LightLine }, { "#2A2336", "#E6E0EF" }, { "#1E1829", LightPanel }, { "#463C58", LightHoverLine }, { "#ECE8F4", LightText },
-            { "#D6D0E2", LightNav }, { "#9790A8", LightMuted }, { "#6E6684", "#8A8298" }, { "#A98BE0", LilacText }, { "#6E5A96", LightHoverLine },
-            { "#6ED28C", LightGreenText }, { "#F0BE5A", LightAmberText }, { "#E05A64", LightRed }, { "#2E2640", "#E4DCF3" }, { "#5AB4F0", "#2F65A8" } }; } }
+            { "#33E05A64", "#1FC2333F" }, { "#2EF0BE5A", "#1FA66A00" }, { "#266ED28C", "#1F1E8E4F" }, { "#14ECEEF1", "#0F16181C" },
+            { "#22262D", "#E0E3E8" }, { "#0F1114", LightBg }, { "#121417", LightPanel }, { "#16191D", LightPanel }, { "#1F2329", LightPanel2 }, { "#1A1D22", LightPanel },
+            { "#292E35", LightLine }, { "#262A31", "#E0E3E8" }, { "#454C56", LightHoverLine }, { "#ECEEF1", LightText },
+            { "#C8CCD3", LightNav }, { "#8F959F", LightMuted }, { "#7C838E", "#6B717C" }, { "#B9BFC8", LilacText }, { "#555B66", "#7D838E" },
+            { "#6ED28C", LightGreenText }, { "#F0BE5A", LightAmberText }, { "#E05A64", LightRed }, { "#2A2F36", "#E2E5EA" }, { "#5AB4F0", "#2F65A8" } }; } }
 
         // the light dictionary: accent text / lines -> the darkened accent, the Accent button filled, no glows, then the value swap
         public static string LightTheme(string xaml, string accent)
@@ -154,7 +154,7 @@ namespace HallowTorrents
                        .Replace("<Setter Property=\"Foreground\" Value=\"#F59A50\"/>", "<Setter Property=\"Foreground\" Value=\"{FILLTEXT}\"/>")
                        .Replace("<GradientStop Color=\"#33F07820\" Offset=\"0\"/><GradientStop Color=\"#00F07820\" Offset=\"1\"/>", "<GradientStop Color=\"{PANEL2}\" Offset=\"0\"/><GradientStop Color=\"#00{PANEL2HEX}\" Offset=\"1\"/>");
             // 1.14: the filled accent (the main button, a ticked box, the open tab's underline) and the text on it follow the family fill rule
-            xaml = xaml.Replace("Property=\"Background\" Value=\"#F07820\"", "Property=\"Background\" Value=\"{FILL}\"").Replace("\"#1A0E04\"", "\"{FILLTEXT}\"");
+            xaml = xaml.Replace("Property=\"Background\" Value=\"#F07820\"", "Property=\"Background\" Value=\"{FILL}\"").Replace("\"#1A0E04\"", "\"{FILLTEXT}\"").Replace(" Background=\"#F07820\"", " Background=\"{FILL}\"");
             xaml = Regex.Replace(xaml, "(Property=\"(?:CaretBrush|BorderBrush|Foreground)\" Value=\")#(?:F07820|F59A50)\"", "${1}" + ta + "\"", RegexOptions.IgnoreCase);
             xaml = Regex.Replace(xaml, "((?:Stroke|BorderBrush|Fill)=\")#F07820\"", "${1}" + ta + "\"", RegexOptions.IgnoreCase);
             xaml = Regex.Replace(xaml, "(<SolidColorBrush x:Key=\"(?:AccentBrush|AccentText|CheckedLine)\" Color=\")#F07820\"", "${1}" + ta + "\"");

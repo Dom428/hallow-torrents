@@ -39,6 +39,10 @@ Download `Hallow.Torrents.zip` from the [latest release](https://github.com/Dom4
 
 ![Settings](docs/settings.png)
 
+## New in 1.22
+
+- **A new look:** neutral black or clean white, rounder corners, and the pages as icons in a slim bar on the left (hover for the name). Radarr / Sonarr, Media server / NAS and Speed & leaks are in the bar too; **⋯** (keyboard shortcuts, version) and Settings are at its bottom. An update waits in the status bar.
+
 ## New in 1.20
 
 - Making a torrent: the progress bar only moves forward (it could jump back a step near the end; the .torrent files were always right).

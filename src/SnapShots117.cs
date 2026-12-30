@@ -62,7 +62,7 @@ namespace HallowTorrents
                 w.Show("transfers"); w.SnapDetail("g3", "general"); Snap.Save(w, Path.Combine(dir, "list-" + d + ".png"), 1260, 900);
                 c.S.ListExpanded = true; w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "list-" + d + "-expanded.png"), 1260, 900);
             }
-            c.S.ListDensity = "large"; c.S.ListExpanded = false; w.Show("transfers"); w.SnapDetail("w1", "general"); Snap.Save(w, Path.Combine(dir, "list-large-narrow.png"), 980, 760);
+            c.S.ListDensity = "large"; c.S.ListExpanded = false; w.Show("transfers"); w.SnapDetail("w1", "general"); Snap.Save(w, Path.Combine(dir, "list-large-narrow.png"), 1044, 760);
             c.S.ListDensity = "comfortable";
             w.SnapList("Shows", null); w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "list-shows.png"), 1260, 780);
             w.SnapList("All", "gilded"); w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "list-search.png"), 1260, 780);

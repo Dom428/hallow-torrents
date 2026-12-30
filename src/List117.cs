@@ -80,7 +80,7 @@ namespace HallowTorrents
             DockPanel.SetDock(top, Dock.Top); dp.Children.Add(top);
             bannerPanel = new StackPanel { Margin = new Thickness(0, 4, 0, 0) }; DockPanel.SetDock(bannerPanel, Dock.Top); dp.Children.Add(bannerPanel);
             var bar = FilterBar(); DockPanel.SetDock(bar, Dock.Top); dp.Children.Add(bar);
-            details = new Border { Height = 250, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(18, 4, 18, 12) };
+            details = new Border { Height = 250, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(16), Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(18, 4, 18, 12) };
             if (c.S.ListExpanded) details.Visibility = Visibility.Collapsed;
             DockPanel.SetDock(details, Dock.Bottom); dp.Children.Add(details);
             var dens = Density;
@@ -105,7 +105,7 @@ namespace HallowTorrents
             // 1.19: the list and its empty state ("No torrents yet" with the Add buttons, or "Nothing ... matches" with Clear filters) share the space
             var area = new Grid(); area.Children.Add(listPanel); area.Children.Add(EmptyBoxMake());
             listBox.Children.Add(area);
-            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10) });
+            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(16) });
             BuildDetails();
             return dp;
         }
@@ -290,7 +290,7 @@ namespace HallowTorrents
             public RowHost()
             {
                 o = Owner; dens = o.Density;
-                Height = RowHeight(dens); CornerRadius = new CornerRadius(6); Margin = new Thickness(4, 0, 4, 2); Background = Brushes.Transparent; Cursor = Cursors.Hand;
+                Height = RowHeight(dens); CornerRadius = new CornerRadius(9); Margin = new Thickness(4, 0, 4, 2); Background = Brushes.Transparent; Cursor = Cursors.Hand;
                 g = ColGrid(dens); Child = g;
                 Func<int, bool, TextBlock> cell = (col, rightAlign) => { var t = new TextBlock { FontSize = 12, Margin = new Thickness(8, 0, 8, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = rightAlign ? HorizontalAlignment.Right : HorizontalAlignment.Left }; Grid.SetColumn(t, col); g.Children.Add(t); return t; };
                 bool compact = dens == "compact";

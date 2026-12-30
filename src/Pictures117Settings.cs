@@ -20,7 +20,7 @@ namespace HallowTorrents
             var reason = Ui.Muted("", 12, 0); reason.TextWrapping = TextWrapping.Wrap;
             var reasonIc = Icons.Make("circle-info", 13, Ui.R("Amber")); reasonIc.Margin = new Thickness(0, 1, 10, 0); reasonIc.VerticalAlignment = VerticalAlignment.Top;
             var reasonRow = new DockPanel(); DockPanel.SetDock(reasonIc, Dock.Left); reasonRow.Children.Add(reasonIc); reasonRow.Children.Add(reason);
-            var reasonBox = new Border { Background = Ui.R("PanelHi"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 4, 0, 8), Child = reasonRow };
+            var reasonBox = new Border { Background = Ui.R("PanelHi"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 4, 0, 8), Child = reasonRow };
             Action why = () => { var t = PicSources.Reason(S, c.PicKeySaved); reason.Text = t ?? ""; reasonBox.Visibility = t == null ? Visibility.Collapsed : Visibility.Visible; };
             p.Children.Add(Ui.Switch("Show pictures", S.PicturesOn, on => { S.PicturesOn = on; Saved(); PicImages.Clear(); inner.IsEnabled = on; why(); if (on) c.PicturesSourceChanged(); }));
             p.Children.Add(reasonBox);

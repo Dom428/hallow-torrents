@@ -28,6 +28,10 @@ WHAT IT DOES
 - Optional media library hand-off with Jellyfin-friendly names (e.g. to a NAS share).
 - Opens .torrent files and magnet links only after you say yes (for your user only).
 
+WHAT'S NEW IN 1.22
+- A new look: neutral black or clean white, rounder corners, and the pages as icons in a slim bar on the left (hover for
+  the name). "..." (keyboard shortcuts, version) and Settings are at the bottom of the bar.
+
 WHAT'S NEW IN 1.21
 - Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
   setting or opens the page, just like a click.

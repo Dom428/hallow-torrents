@@ -178,7 +178,7 @@ namespace HallowTorrents
             var upRow = Labeled("Replace with a better quality within (hours, 0 = never)", up, 330); sp.Children.Add(upRow);
             var paused = Ui.Switch("Add them paused", r.Paused, null); sp.Children.Add(paused);
             Cap(sp, "From the feeds right now");
-            var preview = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = preview, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8) });
+            var preview = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = preview, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8) });
             var msg = Ui.Muted("", 12); msg.Foreground = Ui.R("Red"); sp.Children.Add(msg);
             Action read = () => { r.Name = name.Text.Trim().Length == 0 ? "Rule" : name.Text.Trim(); r.MustContain = must.Text.Trim(); r.MustNotContain = mustNot.Text.Trim(); r.Regex = rx.IsChecked == true; r.SaveFolder = folder.Text.Trim().Length == 0 ? null : folder.Text.Trim(); r.Prefer = prefer.Text.Trim(); r.Avoid = avoid.Text.Trim(); r.Episodes = eps.IsChecked == true; r.Paused = paused.IsChecked == true; int h; r.UpgradeHours = int.TryParse(up.Text.Trim(), out h) && h >= 0 ? Math.Min(h, 24 * 30) : 0; };
             Action show = () =>

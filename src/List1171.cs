@@ -49,7 +49,7 @@ namespace HallowTorrents
             text.Children.Add(Ui.T("Posters need a source.", 13, true));
             var why = Ui.Muted("Turn on online look-ups (titles only, over your VPN) or connect your media server.", 11.5, 0); why.TextWrapping = TextWrapping.Wrap; text.Children.Add(why);
             dp.Children.Add(text);
-            picStrip = new Border { Background = Ui.R("PanelHi"), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(6, 6, 6, 4), Child = dp, Visibility = Visibility.Collapsed };
+            picStrip = new Border { Background = Ui.R("PanelHi"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(6, 6, 6, 4), Child = dp, Visibility = Visibility.Collapsed };
             return picStrip;
         }
         void PicStripUpdate()

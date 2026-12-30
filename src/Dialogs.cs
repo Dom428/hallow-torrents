@@ -86,7 +86,7 @@ namespace HallowTorrents
                     boxes.Add(cb); row.Children.Add(cb); list.Children.Add(row);
                 }
                 var scroll = new ScrollViewer { Content = list, MaxHeight = 230, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-                sp.Children.Add(new Border { Child = scroll, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 6, 0, 0) });
+                sp.Children.Add(new Border { Child = scroll, Background = Ui.R("Well"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 6, 0, 0) });
                 var allRow = Ui.Row(Ui.Ghost("All", () => boxes.ForEach(b => b.IsChecked = true)), Ui.Ghost("None", () => boxes.ForEach(b => b.IsChecked = false))); allRow.Margin = new Thickness(-4, 4, 0, 0); sp.Children.Add(allRow);
             }
             // category -> folder
@@ -190,7 +190,7 @@ namespace HallowTorrents
             var ic = Icons.Make(icon, 15, Ui.R(fgKey)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
             if (extra != null) { DockPanel.SetDock(extra, Dock.Right); dp.Children.Add(extra); }
             dp.Children.Add(Ui.T(text, 12.5, false, Ui.R("Text")));
-            return new Border { Background = Ui.R(bgKey), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 8, 0, 4), Child = dp };
+            return new Border { Background = Ui.R(bgKey), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 8, 0, 4), Child = dp };
         }
     }
 

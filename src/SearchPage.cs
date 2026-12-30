@@ -24,7 +24,7 @@ namespace HallowTorrents
         FrameworkElement SearchPage()
         {
             if (c.SnapMode && shown == null) shown = c.SnapSearch;
-            var dp = new DockPanel { Margin = new Thickness(20, 16, 20, 12) };
+            var dp = new DockPanel { Margin = new Thickness(24, 16, 24, 12) };
             // the search line
             var top = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             var go = Ui.Btn("Search", RunSearch, true); go.Margin = new Thickness(8, 0, 0, 0);
@@ -55,7 +55,7 @@ namespace HallowTorrents
             var fl = Ui.Switch("Show flagged", sFlagged, v => { sFlagged = v; ShowResults(); }); fl.Margin = new Thickness(12, 0, 0, 4); fl.VerticalAlignment = VerticalAlignment.Center; filters2.Children.Add(fl);
             DockPanel.SetDock(filters2, Dock.Top); dp.Children.Add(filters2);
             // details of the picked result
-            resultDetails = new Border { Height = 168, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(16, 12, 16, 12) };
+            resultDetails = new Border { Height = 168, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(16), Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(16, 12, 16, 12) };
             DockPanel.SetDock(resultDetails, Dock.Bottom); dp.Children.Add(resultDetails);
             countLine = Ui.Muted("", 11.5, 0); countLine.Margin = new Thickness(0, 6, 0, 0); DockPanel.SetDock(countLine, Dock.Bottom); dp.Children.Add(countLine);
             // the list
@@ -71,7 +71,7 @@ namespace HallowTorrents
             var hb = new Border { Child = head, Padding = new Thickness(4, 4, 4, 0) }; DockPanel.SetDock(hb, Dock.Top); listBox.Children.Add(hb);
             resultsPanel = new StackPanel();
             listBox.Children.Add(new ScrollViewer { Content = resultsPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(0, 0, 0, 4) });
+            dp.Children.Add(new Border { Child = listBox, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(0, 0, 0, 4) });
             searchBox = dp;
             if (c.SnapMode && shown == null) shown = c.SnapSearch;
             RefreshSearchLock(); ShowResults();
@@ -189,7 +189,7 @@ namespace HallowTorrents
             cell(4, r.Peers >= 0 ? Math.Max(0, r.Peers - Math.Max(0, r.Seeders)).ToString("N0") : "?", true, null);
             var ix = cell(5, r.IndexerName ?? "", false, null); ix.FontFamily = new FontFamily("Segoe UI");
             cell(6, Age(r.Published), true, null);
-            var box = new Border { Child = g, CornerRadius = new CornerRadius(6), Margin = new Thickness(4, 0, 4, 1), Cursor = Cursors.Hand, Background = r.Token == selTok ? Ui.R("RowSel") : Brushes.Transparent };
+            var box = new Border { Child = g, CornerRadius = new CornerRadius(9), Margin = new Thickness(4, 0, 4, 1), Cursor = Cursors.Hand, Background = r.Token == selTok ? Ui.R("RowSel") : Brushes.Transparent };
             box.MouseLeftButtonUp += (s, e) => { selTok = r.Token; foreach (Border b in resultsPanel.Children.OfType<Border>()) b.Background = b == box ? Ui.R("RowSel") : Brushes.Transparent; BuildResultDetails(); };
             box.MouseEnter += (s, e) => { if (r.Token != selTok) box.Background = Ui.R("RowHover"); };
             box.MouseLeave += (s, e) => { if (r.Token != selTok) box.Background = Brushes.Transparent; };
@@ -260,7 +260,7 @@ namespace HallowTorrents
             var w = Make("Indexers - Hallow Torrents", 720); var sp = Body(w); var se = c.Search;
             sp.Children.Add(Ui.T("Your indexers", 15, true, null, 2));
             sp.Children.Add(Ui.Muted("Search only asks your own Prowlarr or Jackett (usually on this PC or your NAS) or Torznab feeds you add - it never scrapes torrent sites. Every request goes out over the VPN; while it's off nothing is sent. The one exception (1.4): a Prowlarr / Jackett at a private address - this PC, your home network or your private network - is reached directly, because that traffic never reaches your ISP. API keys are kept encrypted for your Windows user.", 12, 10));
-            var list = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8) });
+            var list = new StackPanel(); sp.Children.Add(new Border { Child = new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Background = Ui.R("Well"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8) });
             var msg = Ui.Muted("", 12, 0); msg.Margin = new Thickness(0, 6, 0, 0);
             Action fill = null;
             fill = () =>
@@ -273,7 +273,7 @@ namespace HallowTorrents
                     var head = new DockPanel();
                     var acts = new StackPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(acts, Dock.Right);
                     var on = Ui.Switch("On", xx.Enabled, v => { xx.Enabled = v; se.Save(); if (changed != null) changed(); }); on.Margin = new Thickness(0, 0, 10, 0); acts.Children.Add(on);
-                    var sync = Ui.Btn(xx.Kind == "torznab" ? "Test" : "Find indexers", null); sync.Padding = new Thickness(8, 1, 8, 2); sync.FontSize = 11;
+                    var sync = Ui.Btn(xx.Kind == "torznab" ? "Test" : "Find indexers", null); sync.Padding = new Thickness(8, 1, 8, 2); sync.FontSize = 11; sync.VerticalAlignment = VerticalAlignment.Center;
                     sync.Click += (s, e) =>
                     {
                         if (c.SnapMode) return;
@@ -281,8 +281,8 @@ namespace HallowTorrents
                         Task.Run(() => se.Sync(xx)).ContinueWith(t => w.Dispatcher.BeginInvoke(new Action(() => { msg.Text = t.Result ?? xx.Name + ": " + xx.Feeds.Count + " indexer" + (xx.Feeds.Count == 1 ? "" : "s") + " ready."; fill(); if (changed != null) changed(); })));
                     };
                     acts.Children.Add(sync);
-                    var key = Ui.Btn("New key", () => { var pw = PromptWindow("New API key", "It replaces the saved one (kept encrypted for your Windows user).", "", "Save", k => { if (k != null && !c.SnapMode) { se.SetKey(xx, k); msg.Text = "Key saved."; } }); Own(pw, w); pw.ShowDialog(); }); key.Padding = new Thickness(8, 1, 8, 2); key.FontSize = 11; key.Margin = new Thickness(4, 0, 0, 0); acts.Children.Add(key);
-                    var del = Ui.Btn("Remove", () => { if (!c.SnapMode) se.RemoveIndexer(xx.Id); fill(); if (changed != null) changed(); }); del.Padding = new Thickness(8, 1, 8, 2); del.FontSize = 11; del.Margin = new Thickness(4, 0, 0, 0); acts.Children.Add(del);
+                    var key = Ui.Btn("New key", () => { var pw = PromptWindow("New API key", "It replaces the saved one (kept encrypted for your Windows user).", "", "Save", k => { if (k != null && !c.SnapMode) { se.SetKey(xx, k); msg.Text = "Key saved."; } }); Own(pw, w); pw.ShowDialog(); }); key.Padding = new Thickness(8, 1, 8, 2); key.FontSize = 11; key.VerticalAlignment = VerticalAlignment.Center; key.Margin = new Thickness(4, 0, 0, 0); acts.Children.Add(key);
+                    var del = Ui.Btn("Remove", () => { if (!c.SnapMode) se.RemoveIndexer(xx.Id); fill(); if (changed != null) changed(); }); del.Padding = new Thickness(8, 1, 8, 2); del.FontSize = 11; del.VerticalAlignment = VerticalAlignment.Center; del.Margin = new Thickness(4, 0, 0, 0); acts.Children.Add(del);
                     head.Children.Add(acts);
                     var info = new StackPanel();
                     info.Children.Add(Ui.T(xx.Name == xx.KindName ? xx.Name : xx.Name + "  \u00B7  " + xx.KindName, 12.5, true));
@@ -343,7 +343,7 @@ namespace HallowTorrents
             Cap(sp, "Source"); sp.Children.Add(Chips(new[] { new[] { "Remux", "Remux" }, new[] { "BluRay", "Blu-ray" }, new[] { "WEB-DL", "WEB-DL" }, new[] { "WEBRip", "WEBRip" }, new[] { "HDTV", "HDTV" }, new[] { "", "No preference" } }, p.Source, v => p.Source = v));
             Cap(sp, "Codec"); sp.Children.Add(Chips(new[] { new[] { "x265", "x265 / HEVC" }, new[] { "x264", "x264" }, new[] { "AV1", "AV1" }, new[] { "", "No preference" } }, p.Codec, v => p.Codec = v));
             Cap(sp, "Limits");
-            var avoid = Ui.Field(p.Avoid, 440); sp.Children.Add(Labeled("Avoid", avoid, 160));
+            var avoid = Ui.Field(p.Avoid, 424); sp.Children.Add(Labeled("Avoid", avoid, 160));
             var max = Ui.Field(p.MaxGB > 0 ? p.MaxGB.ToString("0.#") : "0", 70); sp.Children.Add(Labeled("Max size GB (0 = any)", max, 160));
             var minS = Ui.Field(p.MinSeeders.ToString(), 70); sp.Children.Add(Labeled("Hide under seeders", minS, 160));
             var to = Ui.Field(p.TimeoutSec.ToString(), 70); sp.Children.Add(Labeled("Timeout per indexer (s)", to, 160));

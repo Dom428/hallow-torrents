@@ -76,6 +76,12 @@ namespace HallowTorrents
         public object Convert(object v, Type t, object p, CultureInfo c) { return Icons.ForLabel(v as string) != null ? Visibility.Visible : Visibility.Collapsed; }
         public object ConvertBack(object v, Type t, object p, CultureInfo c) { throw new NotSupportedException(); }
     }
+    // 1.22: a button's corners - 12 px, and 7 on the small ones in rows (12 would make them pills)
+    public class Corner : IValueConverter
+    {
+        public object Convert(object v, Type t, object p, CultureInfo c) { return new CornerRadius(v is double && (double)v < 25 ? 7 : 12); }
+        public object ConvertBack(object v, Type t, object p, CultureInfo c) { throw new NotSupportedException(); }
+    }
     // Space between icon and text (none when the text is hidden).
     public class IconGap : IValueConverter
     {

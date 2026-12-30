@@ -92,6 +92,7 @@ namespace HallowTorrents.Tests
                 // 1.19: slow mode, start now, the place in line, the keyboard, empty states, large lists
                 if (only == null || only == "unit" || only == "unit119") V119Unit();
                 if (only == null || only == "force119") Force119();
+                if (only == null || only == "unit" || only == "unit122") V122Unit();   // 1.22: the icon bar
             }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             try { Directory.Delete(Dir, true); } catch { }

@@ -34,7 +34,7 @@ namespace HallowTorrents
         {
             c = controller;
             Ui.Dress(this, "Hallow Torrents", 1260);
-            SizeToContent = SizeToContent.Manual; Height = 780; MinWidth = 980; MinHeight = 560;
+            SizeToContent = SizeToContent.Manual; Height = 780; MinWidth = 1044; MinHeight = 560;   // 1.22: 64 wider for the icon bar, so the list keeps its room
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Rebuild();
             Action ticked = () => Dispatcher.BeginInvoke(new Action(Refresh));
@@ -51,56 +51,43 @@ namespace HallowTorrents
             };
         }
 
-        // 1.14 (the calm Hallow look, like Hallow Hub 2.28): a top bar with text tabs for the everyday pages, the rarer ones in the "⋯"
-        // menu (an extra tab shows while one of them is open), Settings behind the gear, and the slim status bar at the bottom.
+        // 1.22 (the Graphite look): the pages as icons in a slim bar on the left, More and Settings at its bottom, and a slim status bar.
+        // TabPages = the everyday pages, the ones with a shortcut (Ctrl+1 ... Ctrl+4)
         public static readonly string[] TabPages = { "transfers", "search", "rss", "stats" };
-        public static readonly string[] MorePages = { "apps", "nas", "proof" };
-        ToggleButton extraTab, gearBtn;
+        ToggleButton gearBtn;
         public void Rebuild()
         {
             Ui.Restyle(this); Ui.TitleBar(this);
             var root = new DockPanel();
-            // ---- the top bar: logo, tabs, then Update / More / Settings on the right
-            var top = new Grid { Height = 56 };
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            top.ColumnDefinitions.Add(new ColumnDefinition());
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var logo = Ui.Header("TORRENTS", 15); logo.Margin = new Thickness(20, 0, 20, 0); logo.VerticalAlignment = VerticalAlignment.Center;
-            logo.ToolTip = "Hallow Torrents - only over your VPN"; top.Children.Add(logo);
-            var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom }; Grid.SetColumn(tabs, 1);
+            // 1.22 (Graphite): every page is an icon in the bar on the left (Rail.cs), with More and Settings at its bottom
+            var rail = new Rail(Ui.AppIcon(), "Hallow Torrents - only over your VPN"); DockPanel.SetDock(rail, Dock.Left); root.Children.Add(rail);
             nav.Clear();
-            foreach (var id0 in TabPages)
+            foreach (var p0 in Pages)
             {
-                var id = id0; var p = Pages.First(x => x[0] == id);
-                var b = new SwitchToggle { Style = Ui.S("Tab"), Content = p[1].ToUpperInvariant() };
-                b.Click += (s, e) => Show(id);
-                tabs.Children.Add(b); nav[id] = b;
+                var p = p0; if (p[0] == "settings") continue;
+                int n = Array.IndexOf(TabPages, p[0]);
+                var b = new RailButton(p[1], p[2], p[1] + (n >= 0 ? "  (Ctrl+" + (n + 1) + ")" : "")) { Tag = p[0] };
+                b.Click += (s, e) => Show(p[0]);
+                rail.Pages.Children.Add(b); nav[p[0]] = b;
             }
-            extraTab = new SwitchToggle { Style = Ui.S("Tab"), Visibility = Visibility.Collapsed, IsChecked = true };
-            extraTab.Click += (s, e) => Show(page); tabs.Children.Add(extraTab);
-            top.Children.Add(tabs);
-            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 14, 0) }; Grid.SetColumn(right, 2);
-            updateBtn = Ui.Btn("Update", () => c.InstallUpdate(), true); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible; updateBtn.Margin = new Thickness(0, 0, 8, 0);
-            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + Updater.Ver(c.PendingUpdate.Version);
-            right.Children.Add(updateBtn);
-            var more = Ui.Ghost("More", null, "More: Radarr / Sonarr, Media server / NAS, Speed & leaks"); more.Tag = "icon"; more.Padding = new Thickness(10, 9, 10, 9); more.Margin = new Thickness(0, 0, 2, 0);
-            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
-            right.Children.Add(more);
-            gearBtn = new SwitchToggle { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", ToolTip = "Settings", Padding = new Thickness(10, 9, 10, 9) };
+            var more = new RailButton("More", "ellipsis", "More: keyboard shortcuts, version");
+            more.Click += (s, e) => { more.IsChecked = false; var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Right; m.IsOpen = true; };
+            rail.End.Children.Add(more);
+            gearBtn = new RailButton("Settings", "gear", "Settings  (Ctrl+,)");
             gearBtn.Click += (s, e) => Show(page == "settings" ? "transfers" : "settings");
-            right.Children.Add(gearBtn);
-            top.Children.Add(right);
-            var topWrap = new Border { Child = top, Background = Ui.R("Bg"), BorderBrush = Ui.R("LineDim"), BorderThickness = new Thickness(0, 0, 0, 1) };
-            DockPanel.SetDock(topWrap, Dock.Top); root.Children.Add(topWrap);
-            // ---- the slim status bar: what just happened on the left, the VPN and the speeds on the right
-            var bar = new DockPanel { Background = Ui.R("Side"), Height = 28 };
-            meter = new TextBlock { FontSize = 11.5, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
+            rail.End.Children.Add(gearBtn);
+            // ---- the slim status bar: what just happened on the left; slow mode, the VPN, the speeds and a waiting update on the right
+            var bar = new DockPanel { Height = 34 };
+            updateBtn = Ui.Btn("Update", () => c.InstallUpdate(), true); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible;
+            updateBtn.Margin = new Thickness(0, 0, 14, 0); updateBtn.Padding = new Thickness(12, 4, 12, 4); updateBtn.VerticalAlignment = VerticalAlignment.Center;
+            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + Updater.Ver(c.PendingUpdate.Version);
+            DockPanel.SetDock(updateBtn, Dock.Right); bar.Children.Add(updateBtn);
+            meter = new TextBlock { FontSize = 11.5, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 24, 0) };
             DockPanel.SetDock(meter, Dock.Right); bar.Children.Add(meter);
             var slow = SlowButton(); DockPanel.SetDock(slow, Dock.Right); bar.Children.Add(slow);   // 1.19: slow mode
-            sayText = new TextBlock { FontSize = 11.5, Foreground = Ui.R("TextSoft"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+            sayText = new TextBlock { FontSize = 11.5, Foreground = Ui.R("TextSoft"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             bar.Children.Add(sayText);
-            var barWrap = new Border { BorderBrush = Ui.R("LineDim"), BorderThickness = new Thickness(0, 1, 0, 0), Child = bar };
-            DockPanel.SetDock(barWrap, Dock.Bottom); root.Children.Add(barWrap);
+            DockPanel.SetDock(bar, Dock.Bottom); root.Children.Add(bar);
             content = new Border(); root.Children.Add(content);
             Content = root;
             Show(page);
@@ -109,8 +96,6 @@ namespace HallowTorrents
         {
             var m = new ContextMenu();
             Func<string, string, Action, MenuItem> mi = (text, icon, act) => { var x = new MenuItem { Header = text, Icon = icon == null ? null : Icons.Make(icon, 13, Ui.R("TextSoft")) }; if (act != null) x.Click += (s, e) => act(); return x; };
-            foreach (var id0 in MorePages) { var id = id0; var p = Pages.First(x => x[0] == id); m.Items.Add(mi(p[1], p[2], () => Show(id))); }
-            m.Items.Add(new Separator());
             m.Items.Add(mi("Settings", "gear", () => Show("settings")));
             var ks = mi("Keyboard shortcuts", null, ShowShortcuts); ks.InputGestureText = "F1"; m.Items.Add(ks);   // 1.19
             m.Items.Add(new Separator());
@@ -127,16 +112,12 @@ namespace HallowTorrents
         {
             page = PageId(id) ?? "transfers";
             foreach (var kv in nav) kv.Value.IsChecked = kv.Key == page;
-            if (extraTab != null)
-            {
-                bool extra = MorePages.Contains(page); extraTab.Visibility = extra ? Visibility.Visible : Visibility.Collapsed;
-                if (extra) { extraTab.Content = Pages.First(x => x[0] == page)[1].ToUpperInvariant(); extraTab.IsChecked = true; }
-            }
             if (gearBtn != null) gearBtn.IsChecked = page == "settings";
             listPanel = null; statsBox = null; rssBox = null; searchBox = null; proofBox = null; nasBox = null;
             content.Child = page == "settings" ? SettingsPage() : page == "apps" ? ApiPage() : page == "rss" ? RssPage() : page == "search" ? SearchPage() : page == "stats" ? StatsPage() : page == "proof" ? ProofPage() : page == "nas" ? NasPage() : TransfersPage();
             Refresh();
         }
+        static TextBlock PageTitle(string id) { var t = Ui.T(Pages.First(p => p[0] == id)[1], 20, true); t.Margin = new Thickness(0, 0, 0, 12); return t; }
         public void Refresh()
         {
             UpdateSlow();   // 1.19

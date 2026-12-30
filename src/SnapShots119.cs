@@ -18,18 +18,18 @@ namespace HallowTorrents
             c.S.SlowMode = true; c.S.ListDensity = "comfortable"; c.S.ListExpanded = false;
             w.SnapList("All", null); w.Show("transfers"); w.SnapDetail("8", "general"); Snap.Save(w, Path.Combine(dir, "v119-transfers.png"), 1260, 840);
             w.SnapDetail("3", "general"); Snap.Save(w, Path.Combine(dir, "v119-forced.png"), 1260, 840);
-            Snap.Save(w, Path.Combine(dir, "v119-transfers-narrow.png"), 980, 700);
+            Snap.Save(w, Path.Combine(dir, "v119-transfers-narrow.png"), 1044, 700);
             c.S.ListDensity = "compact"; w.Show("transfers"); w.SnapDetail("9", "general"); Snap.Save(w, Path.Combine(dir, "v119-compact.png"), 1260, 840);
             c.S.ListDensity = "comfortable"; c.S.SlowMode = false;
             // the empty states
             c.SnapViews = new List<TorrentView>(); w.Show("transfers"); w.SnapDetail(null, "general"); Snap.Save(w, Path.Combine(dir, "v119-empty.png"), 1260, 780);
-            Snap.Save(w, Path.Combine(dir, "v119-empty-narrow.png"), 980, 600);
+            Snap.Save(w, Path.Combine(dir, "v119-empty-narrow.png"), 1044, 600);
             c.SnapViews = Made(); w.SnapList("Shows", "sintel"); w.Show("transfers"); Snap.Save(w, Path.Combine(dir, "v119-empty-filtered.png"), 1260, 780);
             w.SnapList("All", null);
             // F1 and Settings > Downloads
             Snap.Save(w.ShortcutsWindow(), Path.Combine(dir, "v119-dialog-shortcuts.png"), 560, 0);
             c.S.SlowMode = true; w.Show("settings"); Snap.Save(w, Path.Combine(dir, "v119-settings.png"), 1260, 1500);
-            Snap.Save(w, Path.Combine(dir, "v119-settings-narrow.png"), 980, 1500);
+            Snap.Save(w, Path.Combine(dir, "v119-settings-narrow.png"), 1044, 1500);
             c.S.SlowMode = false; c.SnapViews = was; w.Show("transfers");
         }
     }

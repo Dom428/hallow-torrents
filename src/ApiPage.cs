@@ -15,6 +15,7 @@ namespace HallowTorrents
         FrameworkElement ApiPage()
         {
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+            page.Children.Add(PageTitle("apps"));   // 1.22: the bar shows icons only, so the page says its name
             var S = c.S;
             TextBlock status = null;
             Action showStatus = () =>

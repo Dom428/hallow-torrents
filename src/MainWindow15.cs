@@ -52,6 +52,7 @@ namespace HallowTorrents
         FrameworkElement ProofPage()
         {
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
+            page.Children.Add(PageTitle("proof"));   // 1.22: the bar shows icons only, so the page says its name
             proofAlert = new Border(); page.Children.Add(proofAlert);
             // speed test
             var s = Section(page, "Speed test", "Downloads a legal, well-seeded torrent you pick - through your VPN, like any other torrent - and measures it: average and peak speed, time, peers and CPU. The files go to \"" + (c.SnapMode ? @"C:\Users\Alex\Downloads\Hallow Torrents" : c.S.SaveFolder) + "\\Speed test\"; it's paused when it's done.");

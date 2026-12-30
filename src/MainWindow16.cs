@@ -60,6 +60,7 @@ namespace HallowTorrents
         {
             var S = c.S; var nas = c.NasNow;
             var page = new StackPanel { Margin = new Thickness(24, 18, 24, 24), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
+            page.Children.Add(PageTitle("nas"));   // 1.22: the bar shows icons only, so the page says its name
             // ---- the NAS folder
             var srv = S.MediaServer ?? "jellyfin"; var srvName = Nas.ServerName(srv);
             var d = Section(page, "Send to my NAS" + (srv == "none" ? "" : " for " + srvName), "When a download is finished and the virus scan has passed, it's copied to your NAS with the names " + (srv == "none" ? "media servers" : srvName) + " understand" + (srv == "none" ? "" : "s") + " - \"Movies\\Title (Year)\\Title (Year).mkv\", " + (srv == "plex" ? "\"Shows\\Show (Year)\\Season 01\\Show (Year) - s01e02.mkv\"" : "\"Shows\\Show\\Season 01\\Show - S01E02.mkv\"") + ", subtitles alongside. Copies are checked (size and checksum) and carry on where they stopped. Flagged downloads are never sent. This goes over your home network only - never through the VPN, and never to a public address.");
@@ -93,7 +94,7 @@ namespace HallowTorrents
                 j.Children.Add(Dialogs.Labeled(srvName + " address", url));
                 j.Children.Add(Ui.Muted("For example http://192.168.4.197:" + (plex ? "32400" : "8096") + " (just the address works too - port " + (plex ? "32400" : "8096") + " is assumed).", 12, 4));
                 var keyWord = plex ? "X-Plex-Token" : "API key";
-                var key = new PasswordBox { Width = 360, Height = 30, Padding = new Thickness(6, 4, 6, 4), Background = Ui.R("Well"), CaretBrush = Ui.R("Text"), Foreground = Ui.R("Text"), BorderBrush = Ui.R("Line") };
+                var key = new PasswordBox { Width = 360, Padding = new Thickness(6, 4, 6, 4), Background = Ui.R("Well"), CaretBrush = Ui.R("Text"), Foreground = Ui.R("Text"), BorderBrush = Ui.R("Line") };
                 var keyRow = new StackPanel { Orientation = Orientation.Horizontal }; keyRow.Children.Add(key);
                 var keyNote = Ui.Muted(nas.HasKeyFor(srv) ? (plex ? "A token is saved." : "A key is saved.") : (plex ? "No token saved." : "No key saved."), 12, 0); keyNote.VerticalAlignment = VerticalAlignment.Center; keyNote.Margin = new Thickness(10, 0, 0, 0);
                 var save = Ui.Btn(plex ? "Save token" : "Save key", () => { if (c.SnapMode) return; if (key.Password.Trim().Length == 0) { Say("Paste the " + keyWord + " first."); return; } nas.SetKeyFor(srv, key.Password); key.Password = ""; keyNote.Text = plex ? "A token is saved." : "A key is saved."; c.PicturesSourceChanged(); Say(srvName + " " + keyWord + " saved (encrypted)."); });
